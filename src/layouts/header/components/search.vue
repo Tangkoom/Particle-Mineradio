@@ -26,7 +26,7 @@
     <AutocompleteContent
       class="absolute left-0 right-0 top-full z-999 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#141519]/95 shadow-[0_18px_50px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
     >
-      <AutocompleteViewport class="max-h-80 overflow-y-auto overscroll-contain p-1.5">
+      <AutocompleteViewport class="search-viewport max-h-80 overflow-y-auto overscroll-contain p-1.5">
         <div
           v-if="loading"
           class="px-3 py-3 text-center text-xs font-medium text-white/45"
@@ -177,4 +177,23 @@ const onSelectSong = (option: SongOption): void => {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style lang="scss">
+.search-viewport[data-reka-combobox-viewport] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.search-viewport[data-reka-combobox-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.search-viewport[data-reka-combobox-viewport]::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.search-viewport[data-reka-combobox-viewport]::-webkit-scrollbar-track {
+  background: transparent;
+}
+</style>
