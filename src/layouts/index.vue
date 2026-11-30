@@ -132,11 +132,18 @@
                 >
                   <div class="flex items-center h-full min-w-0">
                     <img
-                      :src="nextSong?.coverUrl || ''"
-                      :alt="nextSong?.name || ''"
+                      v-if="nextSong?.coverUrl && !nextCoverFailed"
+                      :src="nextSong.coverUrl"
+                      :alt="nextSong.name"
                       class="w-17 h-17 rounded-xl bg-[#ccc] object-cover shrink-0"
-                      @error="hideBrokenCover"
+                      @error="nextCoverFailed = true"
                     />
+                    <div
+                      v-else
+                      class="w-17 h-17 rounded-xl bg-white/8 flex items-center justify-center shrink-0"
+                    >
+                      <Music color="rgba(255,255,255,0.3)" :size="22" />
+                    </div>
                     <div
                       class="flex flex-col h-full justify-between ml-2 min-w-0"
                     >
@@ -281,7 +288,7 @@ import NavHeader from './header/index.vue'
 import BottomBar from './bottom-bar/index.vue'
 import NavMusic from './nav-music/index.vue'
 import ThreeBg from './three-bg/index.vue'
-import { Minus, ChevronRight, AudioLines, ChartNoAxesColumn } from '@lucide/vue'
+import { Minus, ChevronRight, AudioLines, ChartNoAxesColumn, Music } from '@lucide/vue'
 import { commonlyUsedItem } from './util'
 import dayjs from 'dayjs'
 import { useUserStore } from '@src/stores/user'
@@ -290,10 +297,12 @@ import {
   getActiveDailySongs,
   getActiveRecentSongs
 } from '@src/utils/provider'
+import { getTodayListeningStats } from '@src/utils/listening'
 import { useI18n } from 'vue-i18n'
 // import createWindow from '@src/utils/createWindow'
 
 let timer: any
+let statsTimer: any
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -312,12 +321,10 @@ const currentData = ref<Record<string, any>>({
   time: ''
 })
 
-// 今日聆听数据
-const todayStats = ref<{ minutes: number; count: number; topArtist: string }>({
-  minutes: 0,
-  count: 0,
-  topArtist: '—'
-})
+// 今日聆听数据：来自本地真实播放计时，而不是最近播放列表的歌曲时长总和
+const todayStats = ref<{ minutes: number; count: number; topArtist: string }>(
+  getTodayListeningStats()
+)
 
 // 每日热评文案池，点「换一条」循环切换
 const dailyQuotes = [
@@ -344,11 +351,17 @@ const nextSong = computed(() => {
   return q[(i + 1) % q.length]
 })
 
-/** 封面 404 时隐藏，避免出现浏览器破图图标 */
-const hideBrokenCover = (event: Event): void => {
-  const img = event.target as HTMLImageElement
-  img.style.visibility = 'hidden'
-}
+// 下一首变化时重置封面错误状态，避免上一首的 404 把新封面也永久隐藏
+const nextCoverFailed = ref<boolean>(false)
+watch(
+  () => {
+    const song = nextSong.value
+    return song ? `${song.provider}:${song.mid || song.id}:${song.coverUrl}` : ''
+  },
+  () => {
+    nextCoverFailed.value = false
+  }
+)
 
 /** 与 dayjs 的 day() 一一对应（0 = 周日） */
 const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
@@ -369,36 +382,9 @@ const openImmersion = (): void => {
   isImmersion.value = !isImmersion.value
 }
 
-/** 拉取最近播放，计算今日聆听时长 / 听歌数 / 最常听的艺人 */
-const loadTodayStats = async (): Promise<void> => {
-  const profile = userStore.profile
-  if (!profile) return
-  try {
-    const songs = await getActiveRecentSongs()
-    const totalMs = songs.reduce((sum, s) => sum + (s.duration || 0), 0)
-    const minutes = Math.round(totalMs / 60000)
-    // 统计出现频次最高的艺人
-    const artistCount = new Map<string, number>()
-    for (const s of songs) {
-      if (!s.artist) continue
-      for (const name of s.artist.split(' / ')) {
-        const k = name.trim()
-        if (!k) continue
-        artistCount.set(k, (artistCount.get(k) ?? 0) + 1)
-      }
-    }
-    let topArtist = '—'
-    let max = 0
-    for (const [name, c] of artistCount) {
-      if (c > max) {
-        max = c
-        topArtist = name
-      }
-    }
-    todayStats.value = { minutes, count: songs.length, topArtist }
-  } catch (error) {
-    console.log('加载今日聆听数据失败', error)
-  }
+/** 刷新今日聆听数据（本地真实播放计时） */
+const loadTodayStats = (): void => {
+  todayStats.value = getTodayListeningStats()
 }
 
 /** 点击每日推荐：拉取每日推荐歌曲、播放、并把音乐列表换成每日推荐 */
@@ -482,8 +468,9 @@ const onKeydown = (e: KeyboardEvent): void => {
 onMounted(() => {
   updateCurrentTime()
   timer = setInterval(updateCurrentTime)
+  loadTodayStats()
+  statsTimer = setInterval(loadTodayStats, 10000)
   if (userStore.isLoggedIn) {
-    void loadTodayStats()
     // 启动时若没有正在播放的歌曲，同步账号最近播放到 bottom-bar，
     // 让用户点击 ▶ 按钮即可直接播放，无需先去侧栏点歌单
     if (!playerStore.current) void playerStore.loadAccountPlaying()
@@ -494,6 +481,9 @@ onMounted(() => {
 onUnmounted(() => {
   if (timer) {
     clearInterval(timer)
+  }
+  if (statsTimer) {
+    clearInterval(statsTimer)
   }
   window.removeEventListener('keydown', onKeydown)
 })

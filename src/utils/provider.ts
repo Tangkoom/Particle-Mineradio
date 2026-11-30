@@ -18,6 +18,7 @@ import {
   type NeteaseQuality,
   type NeteaseSong
 } from './netease'
+import { mergeRecentPlayed } from './recent'
 import {
   ensureQQBridge,
   fetchQQProfile,
@@ -102,10 +103,14 @@ export function getActiveDailySongs(): Promise<NeteaseSong[]> {
   return activeProvider() === 'qq' ? getQQDailySongs() : getDailySongs()
 }
 
-export function getActiveRecentSongs(): Promise<NeteaseSong[]> {
-  if (activeProvider() === 'qq') return getQQRecentSongs()
-  const uid = useUserStore().profile?.userId
-  return uid ? getRecentSongs(uid) : Promise.resolve([])
+export async function getActiveRecentSongs(): Promise<NeteaseSong[]> {
+  const server =
+    activeProvider() === 'qq'
+      ? await getQQRecentSongs()
+      : useUserStore().profile?.userId
+        ? await getRecentSongs(useUserStore().profile!.userId)
+        : []
+  return mergeRecentPlayed(server)
 }
 
 export function getActiveLyric(song: NeteaseSong): Promise<NeteaseLyricLine[]> {

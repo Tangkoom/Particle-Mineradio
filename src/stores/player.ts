@@ -9,6 +9,8 @@ import {
   getActiveSongUrl
 } from '@src/utils/provider'
 import { useUserStore } from '@src/stores/user'
+import { addListeningSeconds, recordListeningPlay } from '@src/utils/listening'
+import { recentSongKey, recordRecentPlayed } from '@src/utils/recent'
 
 /** 全局唯一的音频元素（无需挂到组件上） */
 let audio: HTMLAudioElement | null = null
@@ -29,6 +31,10 @@ let nativeFallback = false
 let fallbackPending = false
 /** 最近一次赋值的播放地址（CORS 失败时用同一签名 URL 在原生元素上重播） */
 let lastUrl = ''
+/** 上一次 timeupdate 的时间戳，用于按真实播放时间累计今日聆听 */
+let lastListenTick = 0
+/** 本次播放已记录的歌曲 key，避免 playCurrent + fallback 重复计数 */
+let lastListenPlayKey = ''
 
 export const formatPlayTime = (seconds: number): string => {
   if (!Number.isFinite(seconds) || seconds <= 0) return '00:00'
@@ -73,6 +79,16 @@ export const usePlayerStore = defineStore('player', {
       el.muted = this.muted
       el.addEventListener('play', () => {
         this.isPlaying = true
+        lastListenTick = performance.now()
+        const song = this.current
+        if (song) {
+          const key = recentSongKey(song)
+          if (key !== lastListenPlayKey) {
+            lastListenPlayKey = key
+            recordListeningPlay(song)
+            recordRecentPlayed(song)
+          }
+        }
         // 兜底：任何原因导致的 suspended 都在播放时尝试恢复
         if (audioCtx && audioCtx.state !== 'running') {
           void audioCtx.resume()
@@ -80,14 +96,23 @@ export const usePlayerStore = defineStore('player', {
       })
       el.addEventListener('pause', () => {
         this.isPlaying = false
+        lastListenTick = 0
       })
       el.addEventListener('ended', () => {
         this.isPlaying = false
         this.currentTime = 0
+        lastListenTick = 0
         void this.playNext()
       })
       el.addEventListener('timeupdate', () => {
         this.currentTime = audio?.currentTime ?? 0
+        // 用墙钟差值累计实际播放时间：seek 不会把跳过的时长算进去
+        if (lastListenTick) {
+          const now = performance.now()
+          const delta = (now - lastListenTick) / 1000
+          lastListenTick = now
+          if (delta > 0 && delta < 2) addListeningSeconds(delta)
+        }
       })
       el.addEventListener('loadedmetadata', () => {
         this.duration = audio?.duration ?? 0
@@ -413,6 +438,8 @@ export const usePlayerStore = defineStore('player', {
       nativeFallback = false
       fallbackPending = false
       lastUrl = ''
+      lastListenTick = 0
+      lastListenPlayKey = ''
       this.current = null
       this.isPlaying = false
       this.currentTime = 0
