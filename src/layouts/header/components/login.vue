@@ -228,7 +228,6 @@ const connectedProviderItem = computed(() => {
 const connectedProviderName = computed(
   () => connectedProviderItem.value?.name || t('未连接')
 )
-const connectedLogged = computed(() => !!connectedProviderItem.value?.profile)
 
 // ============ 节点连线 ============
 const flowSvgRef = ref<SVGSVGElement | null>(null)

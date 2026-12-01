@@ -7,7 +7,9 @@ edition = "2021"
 
 [lib]
 name = "Particle_Mineradio_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# 桌面端只需要 rlib 给 bin 链接；staticlib/cdylib 是 Tauri 模板给移动端留的，
+# 留着会让每次构建多出两份完整的代码生成与链接（实测占一次构建的大头）。
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

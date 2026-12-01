@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Particle-Mineradio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "identifier": "com.tauri-app.Particle-Mineradio",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -37,6 +37,7 @@
   "bundle": {
     "active": false,
     "targets": "all",
+    "resources": ["resources/Black-Dress-Princess-4K.mp4"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
