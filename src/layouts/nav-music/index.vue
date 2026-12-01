@@ -5,10 +5,10 @@
     @click.stop
   >
     <div class="playlist-panel-sticky rounded-2xl p-[8px_12px]">
-      <div class="flex items-center font-bold text-white text-[14px]">
+      <div class="flex items-center font-bold text-[var(--ui-fg)] text-[14px]">
         {{ t('歌单 / 列表') }}
       </div>
-      <div class="text-[10px] text-[rgba(255,255,255,.32)] mt-1">
+      <div class="text-[10px] text-[var(--ui-fg-dim)] mt-1">
         {{ t('QUEUE · 鼠标点击其他地方自动隐藏') }}
       </div>
       <div class="flex items-center gap-2 mt-2">
@@ -18,7 +18,7 @@
           :class="{
             active: currentActive === item.value
           }"
-          class="text-center p-[4px_10px] rounded-4xl border border-solid border-[rgba(255,255,255,.1)] bg-[rgba(255,255,255,.03)] text-[rgba(255,255,255,.55)] cursor-pointer text-[11px]"
+          class="text-center p-[4px_10px] rounded-4xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] text-[var(--ui-fg-muted)] cursor-pointer text-[11px]"
           @click="activeClick(item.value)"
         >
           {{ t(item.name) }}
@@ -39,7 +39,7 @@
         @at-bottom="(v) => (isAtBottom = v)"
       />
       <div
-        class="absolute bottom-0 z-10 w-full h-6 bg-linear-to-b from-transparent to-black transition-opacity duration-200 pointer-events-none"
+        class="absolute bottom-0 z-10 w-full h-6 bg-linear-to-b from-transparent to-[var(--ui-panel)] transition-opacity duration-200 pointer-events-none"
         :class="{ 'opacity-0': isAtBottom }"
       />
     </div>
@@ -122,8 +122,8 @@ defineExpose({ currentActive, openSongsView })
   --playlist-toolbar-a1: 0.88;
   --playlist-toolbar-a2: 0.82;
   --playlist-toolbar-a3: 0.68;
-  background: rgba(12, 12, 18, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
   backdrop-filter: blur(40px) saturate(1.4);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
   overscroll-behavior: contain;
@@ -133,18 +133,18 @@ defineExpose({ currentActive, openSongsView })
     background:
       linear-gradient(
         180deg,
-        rgba(12, 14, 18, var(--playlist-sticky-a1, 0.94)),
-        rgba(9, 11, 15, var(--playlist-sticky-a2, 0.9)) 70%,
-        rgba(9, 11, 15, var(--playlist-sticky-a3, 0.78))
+        color-mix(in srgb, var(--ui-panel) 94%, transparent),
+        color-mix(in srgb, var(--ui-panel) 90%, transparent) 70%,
+        color-mix(in srgb, var(--ui-panel) 78%, transparent)
       ),
       linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.085),
-        rgba(255, 255, 255, 0.028) 42%,
+        color-mix(in srgb, var(--ui-fg) 6%, transparent),
+        color-mix(in srgb, var(--ui-fg) 2%, transparent) 42%,
         rgba(var(--fc-accent-rgb), 0.048)
       );
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-top-color: rgba(255, 255, 255, 0.17);
+    border: 1px solid var(--ui-line);
+    border-top-color: color-mix(in srgb, var(--ui-fg) 16%, transparent);
     backdrop-filter: blur(var(--playlist-sticky-blur, 38px)) saturate(1.34)
       brightness(1.06);
     -webkit-backdrop-filter: blur(var(--playlist-sticky-blur, 38px))
@@ -174,15 +174,15 @@ defineExpose({ currentActive, openSongsView })
 }
 
 .active {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.34);
-  color: #eafffb;
+  background: var(--ui-chip-active);
+  border-color: color-mix(in srgb, var(--ui-fg) 26%, transparent);
+  color: var(--ui-fg);
 }
 
 .item {
   will-change: transform, opacity;
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ui-hover);
   }
 }
 </style>

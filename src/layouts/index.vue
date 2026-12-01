@@ -21,33 +21,33 @@
           }"
         >
           <div class="z-1 p-5 flex flex-col justify-end">
-            <div class="text-[12px] font-bold text-[#AFACAC]">
+            <div class="text-[12px] font-bold text-[var(--ui-fg-muted)]">
               {{ currentData.date }}
             </div>
-            <div class="text-white text-[70px] leading-17.5 font-bold mb-2">
+            <div class="text-[var(--ui-fg)] text-[70px] leading-17.5 font-bold mb-2">
               {{ currentData.time }}
             </div>
-            <div class="text-white text-[24px] font-bold mb-2">
+            <div class="text-[var(--ui-fg)] text-[24px] font-bold mb-2">
               “{{ currentQuote }}”
             </div>
-            <div class="flex items-center text-[12px] text-[#AFACAC] mb-4">
+            <div class="flex items-center text-[12px] text-[var(--ui-fg-muted)] mb-4">
               <Minus color="white" :size="16" />
               {{ t('每日热评') }}
             </div>
             <div class="flex items-center">
               <div
-                class="tag p-[4px_8px] text-[12px] text-[#AFACAC] border border-solid border-[#171717] rounded-2xl cursor-pointer mr-2"
+                class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer mr-2"
                 @click="cycleQuote"
               >
                 {{ t('换一条') }}
               </div>
               <div
-                class="tag p-[4px_8px] text-[12px] text-[#AFACAC] border border-solid border-[#171717] rounded-2xl cursor-pointer mr-2"
+                class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer mr-2"
               >
                 {{ t('选择MP4') }}
               </div>
               <div
-                class="tag p-[4px_8px] text-[12px] text-[#AFACAC] border border-solid border-[#171717] rounded-2xl cursor-pointer"
+                class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer"
               >
                 {{ t('展开播放器控制台') }}
               </div>
@@ -68,13 +68,13 @@
               @click.stop="onClick(item)"
             >
               <div>
-                <div class="text-white text-[12px] font-bold">
+                <div class="text-[var(--ui-fg)] text-[12px] font-bold">
                   {{ item.en }}
                 </div>
-                <div class="text-white text-[20px] font-bold">
+                <div class="text-[var(--ui-fg)] text-[20px] font-bold">
                   {{ t(item.title) }}
                 </div>
-                <div class="text-[rgba(255,255,255,0.55)] text-[12px]">
+                <div class="text-[var(--ui-fg-muted)] text-[12px]">
                   {{ t(item.sub) }}
                 </div>
               </div>
@@ -89,37 +89,37 @@
               <div class="w-full flex items-center">
                 <div class="w-[55%] commonly-used rounded-2xl p-[12px_20px]">
                   <div class="flex items-center justify-between">
-                    <span class="text-[rgba(255,255,255,0.82)] text-[10px]">
+                    <span class="text-[var(--ui-fg-soft)] text-[10px]">
                       {{ t('LISTENING TODAY · 今日聆听') }}
                     </span>
                     <span
-                      class="text-[rgba(255,255,255,0.42)] text-[10px] cursor-pointer hover:text-white"
+                      class="text-[var(--ui-fg-dim)] text-[10px] cursor-pointer hover:text-[var(--ui-fg)]"
                     >
                       {{ t('查看偏好') }}
                     </span>
                   </div>
                   <div class="flex items-center justify-between mt-2">
                     <div class="flex-1 flex flex-col">
-                      <span class="text-white text-[20px] font-bold">
+                      <span class="text-[var(--ui-fg)] text-[20px] font-bold">
                         {{ t('unit.minutes', { value: todayStats.minutes }) }}
                       </span>
-                      <span class="text-[rgba(255,255,255,0.42)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
                         {{ t('聆听时长') }}
                       </span>
                     </div>
                     <div class="flex-1 flex flex-col">
-                      <span class="text-white text-[20px] font-bold">
+                      <span class="text-[var(--ui-fg)] text-[20px] font-bold">
                         {{ t('unit.tracks', { value: todayStats.count }) }}
                       </span>
-                      <span class="text-[rgba(255,255,255,0.42)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
                         {{ t('今日听歌') }}
                       </span>
                     </div>
                     <div class="flex-1 flex flex-col">
-                      <span class="text-white text-[20px] font-bold truncate">
+                      <span class="text-[var(--ui-fg)] text-[20px] font-bold truncate">
                         {{ todayStats.topArtist }}
                       </span>
-                      <span class="text-[rgba(255,255,255,0.42)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
                         {{ t('最近常听') }}
                       </span>
                     </div>
@@ -148,17 +148,17 @@
                       class="flex flex-col h-full justify-between ml-2 min-w-0"
                     >
                       <div
-                        class="text-[rgba(255,255,255,0.82)] text-[10px] pb-1.75"
+                        class="text-[var(--ui-fg-soft)] text-[10px] pb-1.75"
                       >
                         {{ t('NEXT UP · 接下来播放') }}
                       </div>
                       <div
-                        class="text-[rgba(255,255,255,0.82)] text-[14px] pb-1.75 truncate"
+                        class="text-[var(--ui-fg-soft)] text-[14px] pb-1.75 truncate"
                       >
                         {{ nextSong?.name || t('暂无下一首') }}
                       </div>
                       <div
-                        class="text-[rgba(255,255,255,0.42)] text-[10px] truncate"
+                        class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                       >
                         {{ nextSong?.artist || '—' }}
                       </div>
@@ -177,13 +177,13 @@
                   @click.stop="void onClickDaily"
                 >
                   <div>
-                    <div class="text-[rgba(255,255,255,0.82)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
                       {{ t('FOR YOU · 为你挑选') }}
                     </div>
-                    <div class="text-white text-[18px] font-bold">
+                    <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('换一首，也许正和心意') }}
                     </div>
-                    <div class="text-[rgba(255,255,255,0.42)] text-[10px]">
+                    <div class="text-[var(--ui-fg-dim)] text-[10px]">
                       {{ t('从每日推荐、歌单与本地音乐中挑选') }}
                     </div>
                   </div>
@@ -197,14 +197,14 @@
                   <div
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
-                    <div class="text-[rgba(255,255,255,0.82)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
                       {{ t('DISCOVER · 音乐发现') }}
                     </div>
-                    <div class="text-white text-[18px] font-bold">
+                    <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('平台热歌与个人偏好') }}
                     </div>
                     <div
-                      class="text-[rgba(255,255,255,0.42)] text-[10px] truncate"
+                      class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                     >
                       {{ t('点击进入每日推荐，播放算法为你挑选的歌曲') }}
                     </div>
@@ -227,14 +227,14 @@
                   <div
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
-                    <div class="text-[rgba(255,255,255,0.82)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
                       {{ t('PLATFORM PICKS · 平台推荐') }}
                     </div>
-                    <div class="text-white text-[18px] font-bold">
+                    <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('我的歌单') }}
                     </div>
                     <div
-                      class="text-[rgba(255,255,255,0.42)] text-[10px] truncate"
+                      class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                     >
                       {{ t('打开歌单列表，点击封面直接整单播放') }}
                     </div>

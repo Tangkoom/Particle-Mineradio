@@ -11,25 +11,25 @@
         @click="openSetting"
         class="common-transparent cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center"
       >
-        <Settings2 color="white" :size="16" />
+        <Settings2 color="currentColor" :size="16" />
       </div>
       <div
         @click="minimize"
         class="common-transparent cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center"
       >
-        <Minus color="white" :size="16" />
+        <Minus color="currentColor" :size="16" />
       </div>
       <div
         @click="fullScreen"
         class="common-transparent cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center"
       >
-        <Square color="white" :size="14" />
+        <Square color="currentColor" :size="14" />
       </div>
       <div
         @click="closeApp"
         class="cursor-pointer commmon-shadow hover:bg-red-500 w-7 h-7 rounded-lg flex items-center justify-center"
       >
-        <X color="white" :size="16" />
+        <X color="currentColor" :size="16" />
       </div>
     </div>
     <Setting ref="settingRef" />

@@ -14,9 +14,9 @@
           :src="userStore.profile.avatarUrl"
           :alt="t('用户头像')"
         />
-        <User v-else color="rgba(255,255,255,0.8)" :size="18" />
+        <User v-else color="currentColor" :size="18" />
       </AvatarRoot>
-      <div class="text-white text-[12px] px-2 truncate">
+      <div class="text-[var(--ui-fg)] text-[12px] px-2 truncate">
         {{
           userStore.profile?.nickname?.trim() ||
           (userStore.profile
@@ -29,7 +29,7 @@
       <template #close>
         <div
           id="common-transparent"
-          class="text-[rgba(255,226,226,.78)] h-7 px-2.75 flex items-center justify-center bg-[rgb(92,25,31)]! rounded-lg text-[14px] cursor-pointer mr-2"
+          class="text-[#fff] h-7 px-2.75 flex items-center justify-center bg-[#b8292f]! rounded-lg text-[14px] cursor-pointer mr-2 hover:bg-[#a02329]! transition-colors"
           :class="{ 'opacity-40 pointer-events-none': !userStore.isLoggedIn }"
           @click="handleLogout"
         >
@@ -40,7 +40,7 @@
           class="cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center"
           @click="close"
         >
-          <X color="white" :size="16" />
+          <X color="currentColor" :size="16" />
         </div>
       </template>
       <template #content>
@@ -69,10 +69,10 @@
                   <span v-else class="provider-logo">{{ provider.logo }}</span>
                 </div>
                 <div class="pl-2.75 min-w-0">
-                  <b class="text-white text-[13px] block truncate">{{ provider.name }}</b>
+                  <b class="text-[var(--ui-fg)] text-[13px] block truncate">{{ provider.name }}</b>
                   <small
                     class="font-bold text-[10px]"
-                    :class="provider.profile ? 'text-emerald-400' : 'text-white/35'"
+                    :class="provider.profile ? 'text-emerald-400' : 'text-[var(--ui-fg-dim)]'"
                   >
                     {{ provider.profile ? t('已登录') : t('未登录') }}
                   </small>
@@ -104,10 +104,10 @@
             <div class="flex items-center pb-2.75">
               <div class="login-node-orb w-10! h-10!">MR</div>
               <div class="pl-2.75">
-                <div class="text-[rgba(255,255,255,.92)] text-[13px] font-bold text-start">
+                <div class="text-[var(--ui-fg-soft)] text-[13px] font-bold text-start">
                   MR
                 </div>
-                <div class="text-[rgba(255,255,255,.43)] text-[10px]">
+                <div class="text-[var(--ui-fg-dim)] text-[10px]">
                   {{ isConnected ? t('已接入') : t('等待接入') }}
                 </div>
               </div>
@@ -115,18 +115,18 @@
             <div class="login-mode-nodes">
               <div
                 style="box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05)"
-                class="flex items-center p-1.5 mb-2.75 relative rounded-xl border border-solid border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.028)]"
+                class="flex items-center p-1.5 mb-2.75 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
               >
                 <div class="provider-logo">{{ connectedProvider === 'qq' ? 'QQ' : 'NE' }}</div>
-                <b class="font-bold text-white text-[13px] pl-2.75 truncate">
+                <b class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75 truncate">
                   {{ connectedName }}
                 </b>
               </div>
               <div
-                class="flex items-center p-1.5 relative rounded-xl border border-solid border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.028)]"
+                class="flex items-center p-1.5 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
               >
                 <div class="provider-logo">SRC</div>
-                <b class="font-bold text-white text-[13px] pl-2.75">
+                <b class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75">
                   {{ t('搜索源跟随连线') }}
                 </b>
               </div>

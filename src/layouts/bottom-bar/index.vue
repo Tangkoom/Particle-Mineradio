@@ -38,22 +38,22 @@
             v-if="playerStore.current?.coverUrl && !coverError"
             :src="playerStore.current.coverUrl"
             :alt="playerStore.current.name"
-            class="w-10 h-10 rounded-full object-cover bg-[#171717] cover-img"
+            class="w-10 h-10 rounded-full object-cover bg-[var(--ui-field)] cover-img"
             :class="{ 'is-playing': playerStore.isPlaying }"
             @error="coverError = true"
           />
           <div
             v-else
-            class="w-10 h-10 rounded-full bg-[#171717] flex items-center justify-center"
+            class="w-10 h-10 rounded-full bg-[var(--ui-field)] flex items-center justify-center"
           >
-            <Music color="rgba(255,255,255,0.4)" :size="18" />
+            <Music color="currentColor" :size="18" />
           </div>
         </div>
         <div class="ml-1.5 min-w-0">
-          <div class="text-white text-[14px] truncate w-31.5">
+          <div class="text-[var(--ui-fg)] text-[14px] truncate w-31.5">
             {{ playerStore.current?.name || t('未在播放') }}
           </div>
-          <div class="text-white text-[12px] truncate w-31.5">
+          <div class="text-[var(--ui-fg)] text-[12px] truncate w-31.5">
             {{ playerStore.current?.artist || '--' }}
           </div>
         </div>
@@ -65,17 +65,17 @@
         >
           <Repeat
             v-if="playerStore.playOrder === 'repeat'"
-            color="white"
+            color="currentColor"
             :size="18"
           />
           <Repeat1
             v-else-if="playerStore.playOrder === 'repeat1'"
-            color="white"
+            color="currentColor"
             :size="18"
           />
           <Shuffle
             v-else-if="playerStore.playOrder === 'shuffle'"
-            color="white"
+            color="currentColor"
             :size="18"
           />
         </div>
@@ -83,7 +83,7 @@
           class="cursor-pointer p-1 rounded-lg common-transparent mx-2"
           @click="playerStore.playPrev()"
         >
-          <SkipBack color="white" :size="18" />
+          <SkipBack color="currentColor" :size="18" />
         </div>
         <div
           id="common-transparent"
@@ -92,52 +92,52 @@
         >
           <LoaderCircle
             v-if="playerStore.loading"
-            color="white"
+            color="currentColor"
             :size="18"
             class="animate-spin"
           />
-          <Pause v-else-if="playerStore.isPlaying" color="white" :size="18" />
-          <Play v-else color="white" :size="18" />
+          <Pause v-else-if="playerStore.isPlaying" color="currentColor" :size="18" />
+          <Play v-else color="currentColor" :size="18" />
         </div>
         <div
           class="cursor-pointer p-1 rounded-lg common-transparent mx-2"
           @click="playerStore.playNext()"
         >
-          <SkipForward color="white" :size="18" />
+          <SkipForward color="currentColor" :size="18" />
         </div>
         <div class="cursor-pointer p-1 rounded-lg common-transparent mx-2">
-          <ListMusic color="white" :size="18" @click.stop="openMusicList" />
+          <ListMusic color="currentColor" :size="18" @click.stop="openMusicList" />
         </div>
       </div>
       <div class="flex items-center justify-between w-60">
         <div
           @click.stop="toggleQualityMenu"
-          class="relative text-white text-[14px] font-500 cursor-pointer p-1 rounded-lg common-transparent"
-          :class="{ 'bg-white/10': showQualityMenu }"
+          class="relative text-[var(--ui-fg)] text-[14px] font-500 cursor-pointer p-1 rounded-lg common-transparent"
+          :class="{ 'bg-[var(--ui-chip)]': showQualityMenu }"
         >
           {{ qualityLabelText }}
           <Transition name="quality-menu">
             <div
               v-if="showQualityMenu"
-              class="absolute bottom-full mb-2 right-0 w-52 rounded-xl border border-white/10 bg-[rgba(12,14,18,0.94)] backdrop-blur-xl shadow-2xl z-50 p-1"
+              class="absolute bottom-full mb-2 right-0 w-52 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-panel)] backdrop-blur-xl shadow-2xl z-50 p-1"
               @click.stop
             >
               <div
                 v-for="opt in qualityOptions"
                 :key="opt.value"
-                class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-white text-[12px] hover:bg-white/8 transition"
-                :class="{ 'bg-white/12': playerStore.quality === opt.value }"
+                class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-[var(--ui-fg)] text-[12px] hover:bg-[var(--ui-chip)] transition"
+                :class="{ 'bg-[var(--ui-chip)]': playerStore.quality === opt.value }"
                 @click.stop="onSelectQuality(opt.value)"
               >
                 <span class="font-500">{{ t(opt.label) }}</span>
-                <span class="text-[10px] text-white/40">{{ t(opt.desc) }}</span>
+                <span class="text-[10px] text-[var(--ui-fg-dim)]">{{ t(opt.desc) }}</span>
               </div>
             </div>
           </Transition>
         </div>
         <div
-          class="text-white text-[14px] font-500 cursor-pointer p-1 rounded-lg common-transparent"
-          :class="{ 'text-[rgba(255,255,255,0.4)]!': !lyricsActive }"
+          class="text-[var(--ui-fg)] text-[14px] font-500 cursor-pointer p-1 rounded-lg common-transparent"
+          :class="{ 'text-[var(--ui-fg-dim)]!': !lyricsActive }"
           @click="toggleLyrics"
         >
           {{ t('词') }}
@@ -149,15 +149,15 @@
         >
           <component
             :is="volumeIcon"
-            color="white"
+            color="currentColor"
             :size="18"
             @click="playerStore.toggleMute()"
           />
           <div
-            class="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 scale-[0.92] origin-bottom flex flex-col items-center gap-1.5 pt-2.5 px-2 pb-2 rounded-xl bg-[rgba(12,14,18,0.94)] border border-[rgba(255,255,255,0.08)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-[20px] backdrop-saturate-[1.4] opacity-0 pointer-events-none transition duration-180 ease z-30 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto"
+            class="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 scale-[0.92] origin-bottom flex flex-col items-center gap-1.5 pt-2.5 px-2 pb-2 rounded-xl bg-[var(--ui-panel)] border border-[var(--ui-line)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-[20px] backdrop-saturate-[1.4] opacity-0 pointer-events-none transition duration-180 ease z-30 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto"
           >
             <div
-              class="relative w-1.5 h-20 rounded bg-[rgba(255,255,255,0.12)] overflow-hidden"
+              class="relative w-1.5 h-20 rounded bg-[var(--ui-chip)] overflow-hidden"
               @click.stop
             >
               <div
@@ -174,7 +174,7 @@
                 @input="onVolumeInput"
               />
             </div>
-            <div class="text-white text-[10px] text-center tabular-nums">
+            <div class="text-[var(--ui-fg)] text-[10px] text-center tabular-nums">
               {{ effectiveVolume }}
             </div>
           </div>
@@ -183,9 +183,9 @@
           class="cursor-pointer p-1 rounded-lg common-transparent"
           @click="openImmersion"
         >
-          <Sparkles color="white" :size="18" />
+          <Sparkles color="currentColor" :size="18" />
         </div>
-        <div class="text-white text-[14px] tabular-nums">
+        <div class="text-[var(--ui-fg)] text-[14px] tabular-nums">
           {{ currentTimeText }} / {{ durationText }}
         </div>
       </div>

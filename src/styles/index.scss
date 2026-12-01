@@ -78,3 +78,222 @@
       );
   }
 }
+
+/* ==========================================================================
+   字体与背景的对比度
+   --------------------------------------------------------------------------
+   自定义背景（图片 / 视频）由 src/utils/ui-tone.ts 采样平均亮度后写到
+   <html data-ui-tone="light|dark">，这里只负责把文字、卡片底色切过去，
+   组件里的颜色一律走 --ui-fg-* 变量，不再散落写死白色。
+   ========================================================================== */
+:root {
+  --ui-fg: #ffffff;
+  --ui-fg-soft: rgba(255, 255, 255, 0.82);
+  --ui-fg-muted: rgba(255, 255, 255, 0.55);
+  --ui-fg-dim: rgba(255, 255, 255, 0.42);
+  --ui-line: rgba(23, 23, 23, 1);
+  --ui-surface-a: rgba(18, 21, 26, 0.36);
+  --ui-surface-b: rgba(8, 9, 13, 0.46);
+  /* 窗口最外圈底色与描边：原来写死 #000 + 白 7% 边，浅色主题下会突出一圈黑 */
+  --ui-window-bg: #05060a;
+  --ui-window-border: rgba(255, 255, 255, 0.08);
+  --ui-window-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 5px 12px rgba(0, 0, 0, 0.22);
+  /* 弹窗 / 托盘面板这类实心层 */
+  --ui-panel: #0b0c0f;
+  --ui-panel-a: #171719;
+  --ui-panel-b: #0c0b0c;
+  --ui-panel-shadow: 0 26px 90px rgba(0, 0, 0, 0.56);
+  /* 输入框、胶囊按钮、遮罩 */
+  --ui-field: rgba(255, 255, 255, 0.07);
+  --ui-chip: rgba(255, 255, 255, 0.06);
+  --ui-chip-active: rgba(255, 255, 255, 0.16);
+  --ui-overlay: rgba(0, 0, 0, 0.5);
+  /* 托盘面板：不透明底，避免透出桌面 */
+  --ui-tray-bg: #0b0c0f;
+  --ui-tray-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  --ui-hover: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+html[data-ui-tone='light'] {
+  --ui-fg: #0f1115;
+  --ui-fg-soft: rgba(15, 17, 21, 0.86);
+  --ui-fg-muted: rgba(15, 17, 21, 0.64);
+  --ui-fg-dim: rgba(15, 17, 21, 0.45);
+  --ui-line: rgba(15, 17, 21, 0.12);
+  --ui-surface-a: rgba(255, 255, 255, 0.66);
+  --ui-surface-b: rgba(255, 255, 255, 0.82);
+  /* 窗口本体保持一层很淡的暖白，玻璃层次靠卡片和大模糊来做 */
+  --ui-window-bg: #f4f4f2;
+  --ui-window-border: rgba(15, 17, 21, 0.1);
+  --ui-window-shadow:
+    0 1px 2px rgba(15, 17, 21, 0.1), 0 5px 12px rgba(15, 17, 21, 0.09);
+  /* 弹窗 / 面板：半透明白玻璃 */
+  --ui-panel: rgba(255, 255, 255, 0.74);
+  --ui-panel-a: rgba(255, 255, 255, 0.85);
+  --ui-panel-b: rgba(247, 247, 245, 0.7);
+  --ui-panel-shadow:
+    0 30px 70px rgba(15, 17, 21, 0.2), 0 2px 10px rgba(15, 17, 21, 0.08);
+  --ui-field: rgba(15, 17, 21, 0.05);
+  --ui-chip: rgba(15, 17, 21, 0.05);
+  --ui-chip-active: rgba(15, 17, 21, 0.12);
+  --ui-overlay: rgba(15, 17, 21, 0.18);
+  --ui-tray-bg: #ffffff;
+  --ui-tray-shadow: 0 8px 24px rgba(15, 17, 21, 0.18);
+  --ui-hover: rgba(15, 17, 21, 0.07);
+  /* 玻璃参数集中在这里，两处以上复用 */
+  --glass-blur: 34px;
+  --glass-saturate: 1.9;
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-edge: 1px solid rgba(255, 255, 255, 0.68);
+  color-scheme: light;
+}
+
+/* 深色背景用深色玻璃卡片，浅色背景换成浅色玻璃，保证文字对比度 */
+html[data-ui-tone='light'] {
+  /* 图标（lucide 用 stroke 属性上色，CSS 优先级高于表现属性，无需 !important） */
+  /* 白色玻璃里的图标（lucide 靠 stroke 属性上色，CSS 优先级更高）统一改深色描边 */
+  #common-transparent svg,
+  .common-transparent svg {
+    stroke: var(--ui-fg);
+  }
+
+  .commonly-used svg,
+  .daily-review-card svg {
+    stroke: var(--ui-fg);
+  }
+
+  /* 卡片里的小胶囊按钮同样换成浅色玻璃，内部图标走深色 */
+  .commonly-used .common-transparent svg {
+    stroke: var(--ui-fg);
+  }
+
+  .commonly-used {
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.58),
+      rgba(255, 255, 255, 0.4)
+    );
+    border: var(--glass-edge);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      0 18px 40px rgba(15, 17, 21, 0.1),
+      0 1px 2px rgba(15, 17, 21, 0.07),
+      0 0 0 1px rgba(15, 17, 21, 0.07),
+      var(--glass-sheen);
+
+    &::before {
+      opacity: 0.36;
+      background:
+        linear-gradient(
+          118deg,
+          color-mix(in srgb, var(--tone-a) 16%, transparent),
+          transparent 38%,
+          color-mix(in srgb, var(--tone-b) 22%, transparent) 74%,
+          transparent
+        ),
+        linear-gradient(
+          90deg,
+          rgba(16, 18, 22, 0.03) 0 1px,
+          transparent 1px 38px
+        );
+    }
+  }
+
+  .daily-review-card {
+    border: var(--glass-edge);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      0 14px 34px rgba(15, 17, 21, 0.1),
+      var(--glass-sheen);
+    background:
+      radial-gradient(
+        520px 420px at 20% 12%,
+        rgba(var(--fc-accent-rgb), 0.14),
+        transparent 64%
+      ),
+      radial-gradient(
+        360px 320px at 96% 4%,
+        rgba(76, 100, 255, 0.12),
+        transparent 66%
+      ),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.5));
+
+    &::before {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.55) 100%
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(16, 18, 22, 0.035) 0 1px,
+          transparent 1px 42px
+        );
+    }
+  }
+
+  .tag {
+    border-color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(16px) saturate(1.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    color: var(--ui-fg-muted);
+
+    &:hover {
+      color: var(--ui-fg);
+      border-color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.66);
+    }
+  }
+
+  /* 标题栏 / 播放条 / 搜索框：Mac 风格的白色玻璃胶囊 */
+  #common-transparent {
+    color: var(--ui-fg);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.62),
+      rgba(255, 255, 255, 0.44)
+    );
+    border: var(--glass-edge);
+    backdrop-filter: blur(26px) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(26px) saturate(var(--glass-saturate));
+    box-shadow:
+      0 10px 26px rgba(15, 17, 21, 0.12),
+      var(--glass-sheen);
+  }
+
+  /* 弹窗：更大半径的毛玻璃 */
+  .dialog-content {
+    border: var(--glass-edge);
+    backdrop-filter: blur(60px) saturate(1.8);
+    -webkit-backdrop-filter: blur(60px) saturate(1.8);
+  }
+
+  /* 菜单：白色主题下阴影要轻，否则面板底部会像压了一条黑边 */
+  #playlist-panel {
+    box-shadow:
+      0 24px 60px rgba(15, 17, 21, 0.16),
+      var(--glass-sheen);
+
+    .playlist-panel-sticky {
+      box-shadow:
+        0 18px 40px rgba(15, 17, 21, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(15, 17, 21, 0.06);
+    }
+  }
+
+  /* 直接压在壁纸上的窗口按钮（设置 / 最小化 / 最大化 / 关闭）没有玻璃底，
+     浅色壁纸下白图标会消失，这里换成深色描边 */
+  .window-controls {
+    color: var(--ui-fg);
+
+    svg {
+      stroke: var(--ui-fg);
+    }
+  }
+}

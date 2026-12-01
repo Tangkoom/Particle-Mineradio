@@ -1,5 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 mod installer;
+mod media;
 mod tray;
 mod util;
 mod windows;
@@ -58,6 +59,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             greet,
             eval_in_window,
+            media::pick_media_file,
+            media::inspect_media,
+            media::read_media_bytes,
             exit_app,
             tray::tray_action,
             tray::tray_tooltip,

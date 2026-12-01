@@ -9,7 +9,7 @@
         @click="closeApp"
         class="cursor-pointer commmon-shadow hover:bg-red-500 w-7 h-7 rounded-lg flex items-center justify-center"
       >
-        <X color="white" :size="16" />
+        <X color="currentColor" :size="16" />
       </div>
     </div>
   </div>

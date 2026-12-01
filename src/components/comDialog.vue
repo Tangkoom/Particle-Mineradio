@@ -3,7 +3,7 @@
     <Transition>
       <div
         v-if="show"
-        class="absolute z-50 bg-[rgba(0,0,0,0.5)] flex items-center justify-center rounded-[var(--radius)] overflow-hidden"
+        class="absolute z-50 bg-[var(--ui-overlay)] flex items-center justify-center rounded-[var(--radius)] overflow-hidden"
         style="inset: var(--shadow-gap)"
         @click.self="close"
       >
@@ -15,7 +15,7 @@
           class="rounded-xl dialog-content max-h-200"
         >
           <div class="flex items-center justify-between p-[10px_8px]">
-            <div class="text-[16px] font-500 text-white pl-[12px]">
+            <div class="text-[16px] font-500 text-[var(--ui-fg)] pl-[12px]">
               {{ title }}
             </div>
             <div class="flex items-center">
@@ -88,16 +88,11 @@ const clear = (): void => {
 }
 
 .dialog-content {
-  background: linear-gradient(
-    180deg,
-    rgba(24, 23, 26, 0.96),
-    rgba(12, 11, 12, 0.92)
-  );
-  // border: 1px solid rgba(244, 210, 138, 0.16);
+  background: linear-gradient(180deg, var(--ui-panel-a), var(--ui-panel-b));
   border-radius: 15px;
   box-shadow:
-    0 26px 90px rgba(0, 0, 0, 0.56),
-    0 0 0 1px rgba(255, 255, 255, 0.035),
+    var(--ui-panel-shadow),
+    0 0 0 1px var(--ui-window-border),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 </style>

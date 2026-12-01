@@ -7,7 +7,7 @@
     <div
       v-for="item in useStore.playlists"
       :key="item.id"
-      class="item mt-3.5 flex items-center gap-2.5 p-2 rounded-[10px] bg-[rgba(255,255,255,0.025)] border border-solid border-[rgba(255,255,255,0.04)] cursor-pointer transform transition-all duration-200"
+      class="item mt-3.5 flex items-center gap-2.5 p-2 rounded-[10px] bg-[var(--ui-chip)] border border-solid border-[var(--ui-line)] cursor-pointer transform transition-all duration-200"
       @click.stop="openMusicList(item)"
     >
       <div
@@ -32,26 +32,26 @@
             loading="lazy"
           />
           <div v-else class="w-full h-full flex items-center justify-center">
-            <AudioLines color="rgba(255,255,255,0.3)" :size="22" />
+            <AudioLines color="currentColor" :size="22" />
           </div>
           <div
             class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
           >
             <LoaderCircle
               v-if="loadingPlaylistId === item.id"
-              color="white"
+              color="currentColor"
               :size="22"
               class="animate-spin"
             />
-            <Play v-else color="white" :size="22" :fill="'white'" />
+            <Play v-else color="currentColor" :size="22" :fill="'white'" />
           </div>
         </div>
       </div>
       <div>
-        <div class="text-[12px] text-[rgba(255,255,255,0.9)] truncate">
+        <div class="text-[12px] text-[var(--ui-fg-soft)] truncate">
           {{ item.name }}
         </div>
-        <div class="text-[10.5px] text-[rgba(255,255,255,0.4)]">
+        <div class="text-[10.5px] text-[var(--ui-fg-dim)]">
           {{ t('unit.tracks', { value: item.trackCount }) }}
         </div>
       </div>

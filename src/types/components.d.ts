@@ -11,16 +11,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    AutocompleteAnchor: typeof import('reka-ui')['AutocompleteAnchor']
-    AutocompleteContent: typeof import('reka-ui')['AutocompleteContent']
-    AutocompleteEmpty: typeof import('reka-ui')['AutocompleteEmpty']
-    AutocompleteGroup: typeof import('reka-ui')['AutocompleteGroup']
-    AutocompleteInput: typeof import('reka-ui')['AutocompleteInput']
-    AutocompleteItem: typeof import('reka-ui')['AutocompleteItem']
-    AutocompleteLabel: typeof import('reka-ui')['AutocompleteLabel']
-    AutocompleteRoot: typeof import('reka-ui')['AutocompleteRoot']
-    AutocompleteTrigger: typeof import('reka-ui')['AutocompleteTrigger']
-    AutocompleteViewport: typeof import('reka-ui')['AutocompleteViewport']
     AvatarImage: typeof import('reka-ui')['AvatarImage']
     AvatarRoot: typeof import('reka-ui')['AvatarRoot']
     ComDialog: typeof import('./../components/comDialog.vue')['default']

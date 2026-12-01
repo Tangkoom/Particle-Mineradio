@@ -11,13 +11,13 @@
               width: activeMap.width,
               top: activeMap.currentMenuTop
             }"
-            class="bg-[#43454a] rounded-[12px] absolute transform transition-all duration-200"
+            class="bg-[var(--ui-chip-active)] rounded-[12px] absolute transform transition-all duration-200"
           ></div>
           <div ref="menuListWrapperRef" class="relative">
             <div
               v-for="(item, index) in menuList"
               :key="item.value"
-              class="text-[#f9fafb] text-[14px] text-left p-[9px_16px_9px_12px] cursor-pointer"
+              class="text-[var(--ui-fg-soft)] text-[14px] text-left p-[9px_16px_9px_12px] cursor-pointer"
               @click="(e) => activeMenu(e, index)"
             >
               {{ t(item.label) }}

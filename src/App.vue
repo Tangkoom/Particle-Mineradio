@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 import { useUserStore } from './stores/user'
+import { setAppearance } from './utils/ui-tone'
 import { setupTrayBridge } from './tray/bridge'
 
 type ResizeDirection =
@@ -89,6 +90,8 @@ const onPointerLeave = (): void => {
 let unlisten: (() => void) | undefined
 
 onMounted(async () => {
+  // 整体配色（纯黑 / 纯白 / 跟随背景）在窗口一打开就应用，避免先闪一下深色
+  setAppearance(userStore.settings.appearance)
   await syncMaximized()
   unlisten = await appWindow.onResized(() => {
     void syncMaximized()
@@ -104,6 +107,13 @@ onMounted(async () => {
     action: userStore.settings.exitAction
   }).catch(() => undefined)
 })
+
+watch(
+  () => userStore.settings.appearance,
+  (value) => {
+    setAppearance(value)
+  }
+)
 
 watch(
   () => userStore.settings.exitAction,
@@ -161,11 +171,10 @@ body,
   overflow: hidden;
   position: relative;
   border-radius: var(--radius);
-  background: #000;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.45),
-    0 1px 3px rgba(0, 0, 0, 0.3);
+  /* 底色与描边跟随整体配色：深色主题近黑、浅色主题近白，不再固定一圈黑边 */
+  background: var(--ui-window-bg);
+  border: 1px solid var(--ui-window-border);
+  box-shadow: var(--ui-window-shadow);
 }
 
 html.is-maximized .window-shell {

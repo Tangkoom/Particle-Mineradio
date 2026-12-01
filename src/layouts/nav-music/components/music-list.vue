@@ -1,14 +1,14 @@
 <template>
   <div
     v-if="loading"
-    class="flex items-center justify-center gap-2 mt-3.5 text-[12px] text-[rgba(255,255,255,0.55)]"
+    class="flex items-center justify-center gap-2 mt-3.5 text-[12px] text-[var(--ui-fg-muted)]"
   >
     <LoaderCircle :size="14" class="animate-spin" />
     {{ t('加载中…') }}
   </div>
   <div
     v-else-if="!musicList.length"
-    class="mt-3.5 text-center text-[12px] text-[rgba(255,255,255,0.4)]"
+    class="mt-3.5 text-center text-[12px] text-[var(--ui-fg-dim)]"
   >
     {{ t('该歌单暂无可播放歌曲') }}
   </div>
@@ -39,9 +39,9 @@
             height: `${ITEM_CONTENT}px`,
             marginBottom: `${GAP}px`
           }"
-          class="item mt-3.5 flex items-center gap-2.5 p-2 rounded-[10px] bg-[rgba(255,255,255,0.025)] border border-solid border-[rgba(255,255,255,0.04)] cursor-pointer transform transition-all duration-200"
+          class="item mt-3.5 flex items-center gap-2.5 p-2 rounded-[10px] bg-[var(--ui-chip)] border border-solid border-[var(--ui-line)] cursor-pointer transform transition-all duration-200"
           :class="{
-            'bg-[rgba(255,255,255,0.2)]! border-[rgba(255,255,255,0.4)]!':
+            'bg-[var(--ui-chip)]! border-[var(--ui-line)]!':
               playerStore.current?.id === entry.id
           }"
           @click="onPlaySong(entry._index)"
@@ -49,20 +49,20 @@
           <img
             :src="entry.coverUrl"
             :alt="entry.name"
-            class="w-9.5 h-9.5 rounded-md object-cover bg-[rgba(255,255,255,0.05)]"
+            class="w-9.5 h-9.5 rounded-md object-cover bg-[var(--ui-chip)]"
             loading="lazy"
             @error="hideBrokenCover"
           />
           <div class="min-w-0 flex-1">
-            <div class="text-[12px] text-[rgba(255,255,255,0.9)] truncate">
+            <div class="text-[12px] text-[var(--ui-fg-soft)] truncate">
               {{ entry.name }}
             </div>
-            <div class="text-[10.5px] text-[rgba(255,255,255,0.4)] truncate">
+            <div class="text-[10.5px] text-[var(--ui-fg-dim)] truncate">
               {{ entry.artist }}
             </div>
           </div>
           <div
-            class="text-[10px] text-[rgba(255,255,255,0.35)] tabular-nums pr-1"
+            class="text-[10px] text-[var(--ui-fg-dim)] tabular-nums pr-1"
           >
             {{ formatPlayTime(entry.duration / 1000) }}
           </div>

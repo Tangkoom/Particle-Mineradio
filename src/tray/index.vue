@@ -120,7 +120,28 @@ let unlisten: UnlistenFn | undefined
 let retryA = 0
 let retryB = 0
 
+/**
+ * 托盘面板是独立窗口（不加载 pinia），直接读同一份 localStorage 里的整体配色，
+ * 保证主窗口切「纯白 / 纯黑」时托盘跟着变。
+ */
+const applyTrayAppearance = (): void => {
+  try {
+    const raw = JSON.parse(localStorage.getItem('user') ?? '{}') as {
+      settings?: { appearance?: 'dark' | 'light' | 'auto' }
+    }
+    const appearance = raw.settings?.appearance ?? 'dark'
+    // auto 依赖背景亮度，托盘面板是不透明面板，跟着主窗口的深色基底走
+    const tone = appearance === 'light' ? 'light' : 'dark'
+    document.documentElement.dataset.uiTone = tone
+    document.documentElement.style.colorScheme = tone
+  } catch {
+    document.documentElement.dataset.uiTone = 'dark'
+  }
+}
+
 onMounted(async () => {
+  applyTrayAppearance()
+  window.addEventListener('storage', applyTrayAppearance)
   if (!isTauri()) return
 
   try {
@@ -141,6 +162,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('storage', applyTrayAppearance)
   window.clearTimeout(retryA)
   window.clearTimeout(retryB)
   window.removeEventListener('keydown', onKeydown)
@@ -159,7 +181,7 @@ watch(
 <template>
   <div class="box-border w-full h-full select-none p-5">
     <div
-      class="flex w-full h-full flex-col rounded-[18px] border border-white/10 bg-[#0b0c0f] p-3.5 shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+      class="flex w-full h-full flex-col rounded-[18px] border border-[var(--ui-line)] bg-[var(--ui-tray-bg)] p-3.5 shadow-[var(--ui-tray-shadow)]"
     >
       <!-- 标题 -->
       <div class="flex h-7 shrink-0 items-center justify-between">
@@ -171,7 +193,7 @@ watch(
             class="h-4 w-4 rounded-[4px]"
           />
           <span
-            class="truncate text-[11px] font-medium tracking-wide text-white/45"
+            class="truncate text-[11px] font-medium tracking-wide text-[var(--ui-fg-muted)]"
           >
             Particle-Mineradio
           </span>
@@ -181,7 +203,7 @@ watch(
       <!-- 当前歌曲 -->
       <div class="mt-3 flex items-center gap-3">
         <div
-          class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/[0.06]"
+          class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--ui-chip)]"
         >
           <img
             v-if="state.cover && !coverFailed"
@@ -192,7 +214,7 @@ watch(
             @error="coverFailed = true"
           />
           <div v-else class="grid h-full w-full place-items-center">
-            <Music :size="18" class="text-white/30" />
+            <Music :size="18" class="text-[var(--ui-fg-dim)]" />
           </div>
 
           <div
@@ -206,10 +228,10 @@ watch(
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[13px] font-medium text-white/90">
+          <div class="truncate text-[13px] font-medium text-[var(--ui-fg)]">
             {{ state.name || '未在播放' }}
           </div>
-          <div class="mt-0.5 truncate text-[11px] text-white/40">
+          <div class="mt-0.5 truncate text-[11px] text-[var(--ui-fg-muted)]">
             {{ state.artist || (state.hasSong ? '—' : '打开主界面选择歌曲') }}
           </div>
         </div>
@@ -217,19 +239,19 @@ watch(
         <LoaderCircle
           v-if="state.loading"
           :size="15"
-          class="shrink-0 animate-spin text-white/45"
+          class="shrink-0 animate-spin text-[var(--ui-fg-muted)]"
         />
       </div>
 
       <!-- 进度 -->
       <div class="mt-3.5">
-        <div class="relative h-1 w-full rounded-full bg-white/10">
+        <div class="relative h-1 w-full rounded-full bg-[var(--ui-line)]">
           <div
             class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#00f5d4] to-[#9dfff1]"
             :style="{ width: `${progress}%` }"
           />
           <div
-            class="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.45)]"
+            class="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_6px_var(--ui-chip-active)]"
             :style="{ left: `calc(${progress}% - 4px)` }"
           />
           <input
@@ -244,18 +266,18 @@ watch(
           />
         </div>
         <div
-          class="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-white/35"
+          class="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ui-fg-dim)]"
         >
           <span>{{ fmt(state.currentTime) }}</span>
           <span>{{ fmt(state.duration) }}</span>
         </div>
       </div>
 
-      <!-- 播放控制 -->
-      <div class="mt-2.5 flex items-center justify-center gap-2.5">
+      <!-- 播放控制：5 列网格，播放键正好落在面板中线上（左右各一格给上一首 / 下一首） -->
+      <div class="mt-2.5 grid grid-cols-5 items-center justify-items-center">
         <button
           type="button"
-          class="ctrl"
+          class="ctrl justify-self-start"
           :title="orderLabel"
           @click="send('order')"
         >
@@ -275,7 +297,7 @@ watch(
         <button
           type="button"
           title="播放 / 暂停"
-          class="grid h-10 w-10 place-items-center rounded-full bg-white text-black shadow-[0_4px_16px_rgba(255,255,255,0.16)] transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100"
+          class="grid h-10 w-10 place-items-center rounded-full bg-[var(--ui-fg)] text-[var(--ui-window-bg)] shadow-[0_4px_16px_var(--ui-chip)] transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100"
           :disabled="!canControl"
           @click="send('toggle')"
         >
@@ -300,15 +322,15 @@ watch(
         <button
           type="button"
           title="静音"
-          class="grid h-7 w-7 place-items-center rounded-lg text-white/50 transition hover:bg-white/10 hover:text-white/85"
+          class="grid h-7 w-7 place-items-center rounded-lg text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
           @click="send('mute')"
         >
           <component :is="volumeIcon" :size="15" />
         </button>
 
-        <div class="relative h-1 flex-1 rounded-full bg-white/10">
+        <div class="relative h-1 flex-1 rounded-full bg-[var(--ui-line)]">
           <div
-            class="absolute inset-y-0 left-0 rounded-full bg-white/65"
+            class="absolute inset-y-0 left-0 rounded-full bg-[var(--ui-fg-muted)]"
             :style="{ width: `${effectiveVolume}%` }"
           />
           <input
@@ -322,18 +344,18 @@ watch(
           />
         </div>
 
-        <span class="w-6 text-right text-[10px] tabular-nums text-white/30">
+        <span class="w-6 text-right text-[10px] tabular-nums text-[var(--ui-fg-dim)]">
           {{ effectiveVolume }}
         </span>
       </div>
 
-      <div class="mt-3 h-px bg-white/10" />
+      <div class="mt-3 h-px bg-[var(--ui-line)]" />
 
       <!-- 底部操作 -->
       <div class="mt-2.5 flex items-center gap-2">
         <button
           type="button"
-          class="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] text-[11px] text-white/65 transition hover:bg-white/10 hover:text-white/90"
+          class="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--ui-chip)] text-[11px] text-[var(--ui-fg-soft)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
           @click="runTrayAction('show')"
         >
           <Monitor :size="14" />
@@ -341,7 +363,7 @@ watch(
         </button>
         <button
           type="button"
-          class="flex h-8 items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] text-white/40 transition hover:bg-white/10 hover:text-white/80"
+          class="flex h-8 items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
           @click="runTrayAction('quit')"
         >
           <LogOut :size="14" />
@@ -364,7 +386,7 @@ body,
 }
 
 body {
-  color: #fff;
+  color: var(--ui-fg);
   font-family: 'harmonyos', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
   user-select: none;
 }
@@ -377,7 +399,7 @@ body {
   width: 30px;
   place-items: center;
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--ui-fg-soft);
   transition:
     background-color 0.16s ease,
     color 0.16s ease,
@@ -385,8 +407,8 @@ body {
 }
 
 .ctrl:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--ui-hover);
+  color: var(--ui-fg);
 }
 
 .ctrl:active {
@@ -400,7 +422,7 @@ body {
 
 .ctrl:disabled:hover {
   background: transparent;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--ui-fg-soft);
 }
 
 .eq-bar {
