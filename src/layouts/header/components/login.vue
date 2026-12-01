@@ -53,12 +53,17 @@
               v-for="provider in providers"
               :key="provider.id"
               class="login-platform-tabs relative flex items-center px-2.75"
-              :class="{ 'login-platform-active': provider.id === userStore.activeProvider }"
+              :class="{
+                'login-platform-active':
+                  provider.id === userStore.activeProvider
+              }"
             >
-              <div class="w-4 h-8 border border-solid border-[rgba(255,226,225,.1)] rounded-full flex items-center justify-center">
+              <div
+                class="w-4 h-8 border border-solid border-[rgba(255,226,225,.1)] rounded-full flex items-center justify-center"
+              >
                 <Menu :size="16" color="rgba(255,226,225,.9)" />
               </div>
-              <div class="flex items-center justify-center pl-2.75 min-w-0 flex-1">
+              <div class="flex items-center pl-2.75 min-w-0 flex-1">
                 <div class="shrink-0">
                   <img
                     v-if="provider.profile?.avatarUrl"
@@ -69,10 +74,16 @@
                   <span v-else class="provider-logo">{{ provider.logo }}</span>
                 </div>
                 <div class="pl-2.75 min-w-0">
-                  <b class="text-[var(--ui-fg)] text-[13px] block truncate">{{ provider.name }}</b>
+                  <b class="text-[var(--ui-fg)] text-[13px] block truncate">{{
+                    provider.profile?.nickname?.trim() || provider.name
+                  }}</b>
                   <small
                     class="font-bold text-[10px]"
-                    :class="provider.profile ? 'text-emerald-400' : 'text-[var(--ui-fg-dim)]'"
+                    :class="
+                      provider.profile
+                        ? 'text-emerald-400'
+                        : 'text-[var(--ui-fg-dim)]'
+                    "
                   >
                     {{ provider.profile ? t('已登录') : t('未登录') }}
                   </small>
@@ -80,7 +91,8 @@
                 <small
                   v-if="provider.profile?.vipType"
                   class="text-yellow-500 font-bold pl-2.75"
-                >VIP</small>
+                  >VIP</small
+                >
                 <span
                   :ref="(el) => setSourceRef(provider.id, el)"
                   class="flow-port -right-1.5"
@@ -104,7 +116,9 @@
             <div class="flex items-center pb-2.75">
               <div class="login-node-orb w-10! h-10!">MR</div>
               <div class="pl-2.75">
-                <div class="text-[var(--ui-fg-soft)] text-[13px] font-bold text-start">
+                <div
+                  class="text-[var(--ui-fg-soft)] text-[13px] font-bold text-start"
+                >
                   MR
                 </div>
                 <div class="text-[var(--ui-fg-dim)] text-[10px]">
@@ -117,9 +131,13 @@
                 style="box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05)"
                 class="flex items-center p-1.5 mb-2.75 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
               >
-                <div class="provider-logo">{{ connectedProvider === 'qq' ? 'QQ' : 'NE' }}</div>
-                <b class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75 truncate">
-                  {{ connectedName }}
+                <div class="provider-logo">
+                  {{ connectedProvider === 'qq' ? 'QQ' : 'NE' }}
+                </div>
+                <b
+                  class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75 truncate"
+                >
+                  {{ connectedProviderName }}
                 </b>
               </div>
               <div
@@ -191,7 +209,7 @@ const pendingProvider = ref<MusicProvider>('netease')
 const providers = computed(() => [
   {
     id: 'netease' as const,
-    name: t('网易云'),
+    name: t('网易云音乐'),
     logo: 'NE',
     profile: userStore.accounts.netease.profile
   },
@@ -203,10 +221,14 @@ const providers = computed(() => [
   }
 ])
 
-const connectedName = computed(() => {
-  const p = providers.value.find((item) => item.id === connectedProvider.value)
-  return p?.profile?.nickname?.trim() || p?.name || t('未连接')
+/** 右侧名字格展示「平台登录信息」，昵称现在显示在左侧卡片上 */
+const connectedProviderItem = computed(() => {
+  return providers.value.find((item) => item.id === connectedProvider.value)
 })
+const connectedProviderName = computed(
+  () => connectedProviderItem.value?.name || t('未连接')
+)
+const connectedLogged = computed(() => !!connectedProviderItem.value?.profile)
 
 // ============ 节点连线 ============
 const flowSvgRef = ref<SVGSVGElement | null>(null)
@@ -248,9 +270,11 @@ const bezierArcPath = (
   const dx = Math.max(1, Math.abs(x2 - x1))
   const offset = dx * 0.5
   const arc = Math.min(22, dx * 0.14)
-  return `M ${x1} ${y1} C ${x1 + offset} ${y1 - arc}, ${x2 - offset} ${
-    y2 + arc
-  }, ${x2} ${y2}`
+  // 连线两端左右互换后，控制点也要跟着镜像，否则曲线会往回绕
+  const dir = x2 >= x1 ? 1 : -1
+  return `M ${x1} ${y1} C ${x1 + dir * offset} ${y1 - arc}, ${
+    x2 - dir * offset
+  } ${y2 + arc}, ${x2} ${y2}`
 }
 
 const tempLinePath = computed((): string => {
