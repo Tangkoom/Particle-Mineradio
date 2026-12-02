@@ -1,0 +1,162 @@
+# en 语言包
+# 约定：key 使用点号分隔的命名空间，请保持层级清晰
+
+# ── 通用文案 ──
+common:
+  notLoggedIn: 'Not Logged In'
+  loading: 'Loading…'
+  setting: 'Settings'
+  custom: 'Custom'
+  clear: 'Clear'
+  disconnected: 'Not connected'
+  loggedIn: 'Connected'
+  connected: 'Linked'
+  retry: 'Retry'
+
+# ── 播放器与音质 ──
+player:
+  notPlaying: 'Not playing'
+  lyrics: 'Lyrics'
+  quality:
+    standard: 'Standard'
+    higher: 'Higher'
+    highest: 'Highest'
+    lossless: 'Lossless'
+    hires: 'Hi-Res'
+    desc128: '128 kbps MP3'
+    desc192: '192 kbps MP3'
+    desc320: '320 kbps MP3'
+    descLossless: 'FLAC ~800 kbps'
+    descHires: 'FLAC Hi-Res'
+  noNext: 'Nothing up next'
+
+# ── 首页卡片 / 每日热评 ──
+home:
+  dailyEmpty: 'No daily recommendations'
+  dailyFailed: 'Failed to load daily recommendations'
+  recentEmpty: 'No recent play history'
+  recentFailed: 'Failed to load recent plays'
+  myPlaylist: 'My playlists'
+  dailyQuote: 'Daily quote'
+  nextQuote: 'Next one'
+  chooseMp4: 'Choose MP4'
+  expandConsole: 'Open player console'
+  sectionListening: 'LISTENING TODAY'
+  viewTaste: 'View preferences'
+  listeningMinutes: 'Listening time'
+  listeningToday: 'Tracks today'
+  recentFavorite: 'Top artist'
+  sectionNextUp: 'NEXT UP'
+  sectionForYou: 'FOR YOU'
+  forYouTitle: 'Try another one you may like'
+  forYouDesc: 'From daily mixes, playlists and local music'
+  sectionDiscover: 'DISCOVER'
+  discoverTitle: 'Trending tracks and your taste'
+  discoverDesc: 'Open the daily mix for algorithm picks'
+  sectionPlatform: 'PLATFORM PICKS'
+  myPlaylistDesc: 'Open the playlists, tap a cover to play it all'
+  continueTitle: 'Start listening'
+  continueDesc: 'Start from your library or daily mix'
+  libraryTitle: 'Library'
+  libraryDesc: 'Playlists, local music and connected platforms'
+  dailyTitle: 'Daily mix'
+  dailyDesc: 'Powered by Mineradio recommendations'
+  recentTitle: 'Recently played'
+  recentDesc: 'Songs you played show up here'
+  quote1: 'Slow down if you need to — what matters is moving toward the life you love'
+  quote2: 'Living today well beats imagining the future a thousand times'
+  quote3: 'Just keep going, and let time handle the rest'
+  quote4: 'No rush — the moon is still slowly waxing'
+  quote5: 'The road is long, but there is still time'
+  quote6: 'Push what you love to its limit, and life will not drown you'
+  quote7: 'Take it slow — everyone crosses mountains to find love'
+  quote8: 'Life does not shortchange anyone who keeps climbing'
+
+# ── 搜索 ──
+search:
+  placeholder: 'Search lyrics, artists or albums'
+
+# ── 队列与歌单 ──
+queue:
+  tabMine: 'My playlists'
+  empty: 'No playable songs in this playlist'
+  title: 'Playlists / Queue'
+  hint: 'QUEUE · Click elsewhere to hide'
+  tabQueue: 'Current queue'
+  tabPodcast: 'My podcasts'
+
+# ── 账号与扫码登录 ──
+login:
+  avatar: 'User avatar'
+  providerNetease: 'NetEase Music'
+  waiting: 'Waiting'
+  dragHint: 'Drag to the MR connector'
+  targetPort: 'MR connector'
+  providerQq: 'QQ Music'
+  searchSource: 'Search source follows link'
+  qrTitle: 'Scan QR code'
+  qrExpiredRefresh: 'QR code expired, click to refresh'
+  qrLoading: 'Getting QR code…'
+  qrScanHint: 'Scan with the NetEase Cloud Music app'
+  qrScanned: 'Scanned — confirm on your phone'
+  qrExpired: 'QR code expired'
+  qrFailed: 'QR login failed'
+  qrTooManyExpired: 'QR code expired too many times, please retry'
+
+# ── 设置面板 ──
+settings:
+  theme: 'Theme'
+  language: 'Language'
+  exitAction: 'On exit'
+  exitMinimize: 'Minimize to tray'
+  exitQuit: 'Quit app'
+  tabGeneral: 'General Settings'
+  tabAccount: 'Account Settings'
+  appearance: 'Interface colors'
+  appearanceDark: 'Pure black'
+  appearanceLight: 'Pure white'
+  appearanceAuto: 'Follow background'
+  cbgImage: 'Image'
+  cbgVideo: 'Video'
+  cbgToneAuto: 'Auto'
+  cbgToneLight: 'Light'
+  cbgToneDark: 'Dark'
+  cbgTitle: 'Background file'
+  cbgChoose: 'Choose file'
+  cbgPlaceholder: 'Paste a file path, or click "Choose file"'
+  cbgKind: 'Type'
+  cbgTone: 'Text contrast'
+  cbgEmpty: 'No background file yet, using the default background'
+  cbgFormats: 'Supported formats: '
+  cbgSeparator: '; '
+  cbgMaxSize: 'Max size per file'
+  cbgNote: 'Only the path is stored, the file is not copied'
+  cbgNotReadable: 'File does not exist or cannot be read'
+  cbgUnsupported: 'Unsupported file type'
+  cbgNeedImage: 'This is an image file, switch the type to Image'
+  cbgNeedVideo: 'This is a video file, switch the type to Video'
+  cbgTooLarge: 'File is too large'
+
+# ── 天气定位 ──
+weather:
+  ipLocation: 'IP location'
+  systemLocation: 'System location'
+  locating: 'Locating…'
+  failed: 'Weather unavailable'
+
+# ── 日期与星期 ──
+date:
+  format: '{weekday}, {month}/{day}/{year}'
+  weekday:
+    sun: 'Sunday'
+    mon: 'Monday'
+    tue: 'Tuesday'
+    wed: 'Wednesday'
+    thu: 'Thursday'
+    fri: 'Friday'
+    sat: 'Saturday'
+
+# ── 单位 ──
+unit:
+  minutes: '{value} min'
+  tracks: '{value} tracks'

@@ -73,11 +73,11 @@ export interface NeteaseQualityOption {
 
 /** 音质可选列表，按从低到高排列；getSongUrl 会从所选音质往下降级 */
 export const NETEASE_QUALITY_OPTIONS: NeteaseQualityOption[] = [
-  { value: 'standard', label: '标准', desc: '128 kbps MP3', br: 128000 },
-  { value: 'higher', label: '较高', desc: '192 kbps MP3', br: 192000 },
-  { value: 'exhigh', label: '极高', desc: '320 kbps MP3', br: 320000 },
-  { value: 'lossless', label: '无损', desc: 'FLAC ~800 kbps', br: 740000 },
-  { value: 'hires', label: 'Hi-Res', desc: 'FLAC 高解析度', br: 1500000 }
+  { value: 'standard', label: 'player.quality.standard', desc: 'player.quality.desc128', br: 128000 },
+  { value: 'higher', label: 'player.quality.higher', desc: 'player.quality.desc192', br: 192000 },
+  { value: 'exhigh', label: 'player.quality.highest', desc: 'player.quality.desc320', br: 320000 },
+  { value: 'lossless', label: 'player.quality.lossless', desc: 'player.quality.descLossless', br: 740000 },
+  { value: 'hires', label: 'player.quality.hires', desc: 'player.quality.descHires', br: 1500000 }
 ]
 
 /** 默认音质：极高（与原 fallback 链顶层一致） */
@@ -418,12 +418,75 @@ export function buildQrCodeImageUrl(unikey: string): string {
   return `${ORIGIN}/login?codekey=${encodeURIComponent(unikey)}`
 }
 
-/** 搜索单曲（网易云旧版 /api 接口，同源 + 登录 Cookie） */
+/** 扫码登录：拿到 key 和要编码进二维码的地址 */
+export async function beginQrLogin(): Promise<{
+  unikey: string
+  url: string
+}> {
+  const unikey = await getQrCodeKey()
+  return { unikey, url: buildQrCodeImageUrl(unikey) }
+}
+
+export interface QrWaitOptions {
+  /** 801 等待扫码 / 802 已扫码待确认，状态变化时回调 */
+  onState?: (state: 'waiting' | 'scanned') => void
+  /** 取消等待（关闭弹窗 / 切换来源时 abort） */
+  signal?: AbortSignal
+  /** 轮询间隔，默认 2 秒 */
+  intervalMs?: number
+  /** 超时，默认 3 分钟（二维码本身约 5 分钟过期） */
+  timeoutMs?: number
+}
+
+/**
+ * 等待扫码结果。
+ * - 803 授权成功 → 返回用户资料
+ * - 800 二维码过期 → 返回 null（调用方重新取 key 生成新码）
+ * - 取消 / 超时 → 抛错
+ */
+export async function waitForQrLogin(
+  unikey: string,
+  options: QrWaitOptions = {}
+): Promise<NeteaseProfile | null> {
+  const { onState, signal, intervalMs = 2000, timeoutMs = 3 * 60 * 1000 } = options
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (signal?.aborted) throw new Error('已取消扫码登录')
+    const { code } = await getQrCodeStatus(unikey)
+    if (code === 803) {
+      const profile = await fetchProfile()
+      if (profile) return profile
+      throw new Error('扫码成功但读取用户资料失败')
+    }
+    if (code === 802) onState?.('scanned')
+    else if (code === 800) return null
+    else onState?.('waiting')
+    await sleep(intervalMs)
+  }
+  throw new Error('登录超时，请重试')
+}
+
+/** 搜索单曲（同源 + 登录 Cookie）
+ *  优先新版 cloudsearch，它带专辑封面（al.picUrl）；失败再退回旧版 /api。 */
 export async function searchSongs(keyword: string): Promise<NeteaseSong[]> {
   const kw = keyword.trim()
   if (!kw) return []
   await ensureBridge()
   const body = `s=${encodeURIComponent(kw)}&type=1&limit=20&offset=0&total=true`
+  try {
+    const fresh: any = await requestFromWindow(
+      BRIDGE_LABEL,
+      'POST',
+      '/api/cloudsearch/pc',
+      body
+    )
+    const freshSongs: any[] = fresh?.result?.songs ?? []
+    if (fresh?.code === 200 && freshSongs.length) {
+      return freshSongs.map(normalizeSong).filter((song) => song.id)
+    }
+  } catch {
+    // 新版接口不可用时继续走旧版；旧版没有封面，但至少能搜到歌
+  }
   const data: any = await requestFromWindow(
     BRIDGE_LABEL,
     'POST',

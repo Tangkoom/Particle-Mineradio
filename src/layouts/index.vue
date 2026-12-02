@@ -32,24 +32,24 @@
             </div>
             <div class="flex items-center text-[12px] text-[var(--ui-fg-muted)] mb-4">
               <Minus color="white" :size="16" />
-              {{ t('每日热评') }}
+              {{ t('home.dailyQuote') }}
             </div>
             <div class="flex items-center">
               <div
                 class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer mr-2"
                 @click="cycleQuote"
               >
-                {{ t('换一条') }}
+                {{ t('home.nextQuote') }}
               </div>
               <div
                 class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer mr-2"
               >
-                {{ t('选择MP4') }}
+                {{ t('home.chooseMp4') }}
               </div>
               <div
                 class="tag p-[4px_8px] text-[12px] text-[var(--ui-fg-muted)] border border-solid border-[var(--ui-line)] rounded-2xl cursor-pointer"
               >
-                {{ t('展开播放器控制台') }}
+                {{ t('home.expandConsole') }}
               </div>
             </div>
           </div>
@@ -90,12 +90,12 @@
                 <div class="w-[55%] commonly-used rounded-2xl p-[12px_20px]">
                   <div class="flex items-center justify-between">
                     <span class="text-[var(--ui-fg-soft)] text-[10px]">
-                      {{ t('LISTENING TODAY · 今日聆听') }}
+                      {{ t('home.sectionListening') }}
                     </span>
                     <span
                       class="text-[var(--ui-fg-dim)] text-[10px] cursor-pointer hover:text-[var(--ui-fg)]"
                     >
-                      {{ t('查看偏好') }}
+                      {{ t('home.viewTaste') }}
                     </span>
                   </div>
                   <div class="flex items-center justify-between mt-2">
@@ -104,7 +104,7 @@
                         {{ t('unit.minutes', { value: todayStats.minutes }) }}
                       </span>
                       <span class="text-[var(--ui-fg-dim)] text-[10px]">
-                        {{ t('聆听时长') }}
+                        {{ t('home.listeningMinutes') }}
                       </span>
                     </div>
                     <div class="flex-1 flex flex-col">
@@ -112,7 +112,7 @@
                         {{ t('unit.tracks', { value: todayStats.count }) }}
                       </span>
                       <span class="text-[var(--ui-fg-dim)] text-[10px]">
-                        {{ t('今日听歌') }}
+                        {{ t('home.listeningToday') }}
                       </span>
                     </div>
                     <div class="flex-1 flex flex-col">
@@ -120,7 +120,7 @@
                         {{ todayStats.topArtist }}
                       </span>
                       <span class="text-[var(--ui-fg-dim)] text-[10px]">
-                        {{ t('最近常听') }}
+                        {{ t('home.recentFavorite') }}
                       </span>
                     </div>
                   </div>
@@ -150,12 +150,12 @@
                       <div
                         class="text-[var(--ui-fg-soft)] text-[10px] pb-1.75"
                       >
-                        {{ t('NEXT UP · 接下来播放') }}
+                        {{ t('home.sectionNextUp') }}
                       </div>
                       <div
                         class="text-[var(--ui-fg-soft)] text-[14px] pb-1.75 truncate"
                       >
-                        {{ nextSong?.name || t('暂无下一首') }}
+                        {{ nextSong?.name || t('player.noNext') }}
                       </div>
                       <div
                         class="text-[var(--ui-fg-dim)] text-[10px] truncate"
@@ -178,13 +178,13 @@
                 >
                   <div>
                     <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
-                      {{ t('FOR YOU · 为你挑选') }}
+                      {{ t('home.sectionForYou') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
-                      {{ t('换一首，也许正和心意') }}
+                      {{ t('home.forYouTitle') }}
                     </div>
                     <div class="text-[var(--ui-fg-dim)] text-[10px]">
-                      {{ t('从每日推荐、歌单与本地音乐中挑选') }}
+                      {{ t('home.forYouDesc') }}
                     </div>
                   </div>
                 </div>
@@ -198,15 +198,15 @@
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
                     <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
-                      {{ t('DISCOVER · 音乐发现') }}
+                      {{ t('home.sectionDiscover') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
-                      {{ t('平台热歌与个人偏好') }}
+                      {{ t('home.discoverTitle') }}
                     </div>
                     <div
                       class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                     >
-                      {{ t('点击进入每日推荐，播放算法为你挑选的歌曲') }}
+                      {{ t('home.discoverDesc') }}
                     </div>
                   </div>
                   <div class="flex items-center">
@@ -228,15 +228,15 @@
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
                     <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
-                      {{ t('PLATFORM PICKS · 平台推荐') }}
+                      {{ t('home.sectionPlatform') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
-                      {{ t('我的歌单') }}
+                      {{ t('home.myPlaylist') }}
                     </div>
                     <div
                       class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                     >
-                      {{ t('打开歌单列表，点击封面直接整单播放') }}
+                      {{ t('home.myPlaylistDesc') }}
                     </div>
                   </div>
                   <div class="flex items-center">
@@ -328,14 +328,14 @@ const todayStats = ref<{ minutes: number; count: number; topArtist: string }>(
 
 // 每日热评文案池，点「换一条」循环切换
 const dailyQuotes = [
-  '慢一点没关系，重要的是一直在向喜欢的生活靠近',
-  '把今天过好，比想一万次未来都管用',
-  '你只管努力，剩下的交给时间',
-  '别慌，月亮也正在慢慢变圆',
-  '山高水长，怕什么来不及',
-  '把热爱做到极致，才不会被生活淹没',
-  '慢慢来，谁不是翻山越岭去相爱',
-  '生活不会亏待每一个努力向上的人'
+  'home.quote1',
+  'home.quote2',
+  'home.quote3',
+  'home.quote4',
+  'home.quote5',
+  'home.quote6',
+  'home.quote7',
+  'home.quote8'
 ]
 const quoteIndex = ref(Math.floor(Math.random() * dailyQuotes.length))
 const currentQuote = computed(() => t(dailyQuotes[quoteIndex.value]))
@@ -369,11 +369,11 @@ const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const updateCurrentTime = (): void => {
   // 只创建一次 dayjs 实例，避免重复构造
   const now = dayjs()
-  currentData.value.date = t('dateFormat', {
+  currentData.value.date = t('date.format', {
     year: now.year(),
     month: now.month() + 1,
     day: now.date(),
-    weekday: t(`weekday.${WEEKDAY_KEYS[now.day()]}`)
+    weekday: t(`date.weekday.${WEEKDAY_KEYS[now.day()]}`)
   })
   currentData.value.time = now.format('HH:mm')
 }
@@ -393,7 +393,7 @@ const onClickDaily = async (): Promise<void> => {
   try {
     const songs = await getActiveDailySongs()
     if (!songs.length) {
-      playerStore.error = t('暂无每日推荐歌曲')
+      playerStore.error = t('home.dailyEmpty')
       return
     }
     await playerStore.playPlaylist(songs, 0)
@@ -401,7 +401,7 @@ const onClickDaily = async (): Promise<void> => {
     navMusicRef.value?.openSongsView(songs)
   } catch (error) {
     playerStore.error =
-      error instanceof Error ? error.message : t('获取每日推荐失败')
+      error instanceof Error ? error.message : t('home.dailyFailed')
   }
 }
 
@@ -412,7 +412,7 @@ const onClickRecent = async (): Promise<void> => {
   try {
     const songs = await getActiveRecentSongs()
     if (!songs.length) {
-      playerStore.error = t('暂无最近播放记录')
+      playerStore.error = t('home.recentEmpty')
       return
     }
     await playerStore.playPlaylist(songs, 0)
@@ -420,7 +420,7 @@ const onClickRecent = async (): Promise<void> => {
     navMusicRef.value?.openSongsView(songs)
   } catch (error) {
     playerStore.error =
-      error instanceof Error ? error.message : t('获取最近播放失败')
+      error instanceof Error ? error.message : t('home.recentFailed')
   }
 }
 
@@ -489,73 +489,4 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.daily-review-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      520px 420px at 20% 12%,
-      rgba(var(--fc-accent-rgb), 0.18),
-      transparent 64%
-    ),
-    radial-gradient(
-      360px 320px at 96% 4%,
-      rgba(76, 100, 255, 0.17),
-      transparent 66%
-    ),
-    linear-gradient(160deg, rgba(26, 31, 41, 0.38), rgba(4, 6, 10, 0.88));
-  contain: layout paint style;
-  isolation: isolate;
-  filter: brightness(1) saturate(1);
-  backface-visibility: hidden;
-  &:before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, rgba(4, 7, 12, 0.02), rgba(3, 5, 9, 0.88) 100%),
-      repeating-linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.024) 0 1px,
-        transparent 1px 42px
-      );
-    opacity: 1;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    transition: opacity 0.28s ease;
-  }
-  &:hover {
-    filter: brightness(1.055) saturate(1.06);
-    &::before {
-      opacity: 0.56;
-    }
-  }
-}
-
-.tag:hover {
-  color: #fff;
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.transparent-btn {
-  position: relative;
-  width: 54px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  background:
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(var(--fc-accent-rgb), 0.23),
-      transparent 60%
-    ),
-    rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
-}
-</style>
+<style scoped lang="scss" src="./style.scss"></style>

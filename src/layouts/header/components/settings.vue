@@ -1,5 +1,5 @@
 <template>
-  <ComDialog v-model="isShow" width="700px" height="500px" :title="t('设置')">
+  <ComDialog v-model="isShow" width="700px" height="500px" :title="t('common.setting')">
     <template #content>
       <div class="w-full h-full flex">
         <div
@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import GeneralSetting from './general-setting.vue'
+import GeneralSetting from './general-setting/index.vue'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -49,8 +49,8 @@ const activeMap = ref<Record<string, string | number>>({
 })
 
 const menuList = reactive<Record<string, any>[]>([
-  { label: '通用设置', value: '1' },
-  { label: '账号设置', value: '2' }
+  { label: 'settings.tabGeneral', value: '1' },
+  { label: 'settings.tabAccount', value: '2' }
 ])
 
 const activeMenu = (e: MouseEvent, idx: number): void => {

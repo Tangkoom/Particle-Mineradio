@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import * as THREE from 'three'
+import { backgroundFrameDue, isBackgroundPaused } from '@src/utils/bg-pause'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
@@ -143,7 +144,15 @@ const onResize = (): void => {
   matLine?.resolution.set(width, height)
 }
 
+let lastRenderAt = 0
+
 const animate = (): void => {
+  // 设置/登录弹窗盖住背景时停帧：弹窗是大面积 backdrop-filter，背景每帧重绘会拖垮合成器
+  if (isBackgroundPaused()) return
+  // 装饰性背景 30fps 足够：玻璃面板的模糊重算次数随之减半
+  const now = performance.now()
+  if (!backgroundFrameDue(lastRenderAt, now)) return
+  lastRenderAt = now
   // controllable 变化时同步（替代 watch，零额外开销）
   if (props.controllable !== lastControllable) {
     lastControllable = props.controllable

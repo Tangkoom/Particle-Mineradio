@@ -1,0 +1,163 @@
+# zh-CN 语言包
+# 约定：key 使用点号分隔的命名空间，请保持层级清晰
+
+# ── 通用文案 ──
+common:
+  notLoggedIn: '未登录'
+  loading: '加载中…'
+  setting: '设置'
+  disconnected: '未连接'
+  loggedIn: '已登录'
+  connected: '已接入'
+  custom: '自定义'
+  clear: '清除'
+  retry: '点击重试'
+
+# ── 播放器与音质 ──
+player:
+  notPlaying: '未在播放'
+  lyrics: '词'
+  quality:
+    standard: '标准'
+    higher: '较高'
+    highest: '极高'
+    lossless: '无损'
+    hires: 'Hi-Res'
+    desc128: '128 kbps MP3'
+    desc192: '192 kbps MP3'
+    desc320: '320 kbps MP3'
+    descLossless: 'FLAC ~800 kbps'
+    descHires: 'FLAC 高解析度'
+  noNext: '暂无下一首'
+
+# ── 首页卡片 / 每日热评 ──
+home:
+  dailyEmpty: '暂无每日推荐歌曲'
+  dailyFailed: '获取每日推荐失败'
+  recentEmpty: '暂无最近播放记录'
+  recentFailed: '获取最近播放失败'
+  myPlaylist: '我的歌单'
+  dailyQuote: '每日热评'
+  nextQuote: '换一条'
+  chooseMp4: '选择MP4'
+  expandConsole: '展开播放器控制台'
+  sectionListening: 'LISTENING TODAY · 今日聆听'
+  viewTaste: '查看偏好'
+  listeningMinutes: '聆听时长'
+  listeningToday: '今日听歌'
+  recentFavorite: '最近常听'
+  sectionNextUp: 'NEXT UP · 接下来播放'
+  sectionForYou: 'FOR YOU · 为你挑选'
+  forYouTitle: '换一首，也许正和心意'
+  forYouDesc: '从每日推荐、歌单与本地音乐中挑选'
+  sectionDiscover: 'DISCOVER · 音乐发现'
+  discoverTitle: '平台热歌与个人偏好'
+  discoverDesc: '点击进入每日推荐，播放算法为你挑选的歌曲'
+  sectionPlatform: 'PLATFORM PICKS · 平台推荐'
+  myPlaylistDesc: '打开歌单列表，点击封面直接整单播放'
+  continueTitle: '开始听歌'
+  continueDesc: '从音乐库或每日推荐开始'
+  libraryTitle: '音乐库'
+  libraryDesc: '歌单、本地音乐和已登录平台'
+  dailyTitle: '每日推荐'
+  dailyDesc: '使用当前Mineradio推荐数据'
+  recentTitle: '最近播放'
+  recentDesc: '播放过的歌曲会出现在这里'
+  quote1: '慢一点没关系，重要的是一直在向喜欢的生活靠近'
+  quote2: '把今天过好，比想一万次未来都管用'
+  quote3: '你只管努力，剩下的交给时间'
+  quote4: '别慌，月亮也正在慢慢变圆'
+  quote5: '山高水长，怕什么来不及'
+  quote6: '把热爱做到极致，才不会被生活淹没'
+  quote7: '慢慢来，谁不是翻山越岭去相爱'
+  quote8: '生活不会亏待每一个努力向上的人'
+
+# ── 搜索 ──
+search:
+  placeholder: '请输入要搜索的歌词、歌手、专辑'
+
+# ── 队列与歌单 ──
+queue:
+  tabMine: '我的歌单'
+  empty: '该歌单暂无可播放歌曲'
+  title: '歌单 / 列表'
+  hint: 'QUEUE · 鼠标点击其他地方自动隐藏'
+  tabQueue: '当前队列'
+  tabPodcast: '我的播客'
+
+# ── 账号与扫码登录 ──
+login:
+  avatar: '用户头像'
+  providerNetease: '网易云音乐'
+  providerQq: 'QQ音乐'
+  searchSource: '搜索源跟随连线'
+  logout: '退出当前账号'
+  waiting: '等待接入'
+  dragHint: '拖到 MR 接入口'
+  targetPort: 'MR 接入口'
+  qrTitle: '登录二维码'
+  qrExpiredRefresh: '二维码已过期，点击刷新'
+  qrLoading: '正在获取二维码'
+  qrScanHint: '打开网易云音乐 App 扫一扫'
+  qrScanned: '已扫码，请在手机上确认'
+  qrExpired: '二维码已过期'
+  qrFailed: '扫码登录失败'
+  qrTooManyExpired: '二维码多次过期，请重试'
+
+# ── 设置面板 ──
+settings:
+  theme: '主题'
+  language: '选择语言'
+  exitAction: '退出时动作'
+  exitMinimize: '最小化关闭'
+  exitQuit: '退出应用'
+  tabGeneral: '通用设置'
+  tabAccount: '账号设置'
+  appearance: '界面配色'
+  appearanceDark: '纯黑'
+  appearanceLight: '纯白'
+  appearanceAuto: '跟随背景'
+  cbgImage: '图片'
+  cbgVideo: '视频'
+  cbgToneAuto: '自动'
+  cbgToneLight: '浅色'
+  cbgToneDark: '深色'
+  cbgTitle: '背景文件'
+  cbgChoose: '选择文件'
+  cbgPlaceholder: '粘贴文件路径，或点击「选择文件」'
+  cbgKind: '类型'
+  cbgTone: '字体对比'
+  cbgEmpty: '尚未选择背景文件，当前使用默认背景'
+  cbgFormats: '支持格式：'
+  cbgSeparator: '；'
+  cbgMaxSize: '单个文件不超过'
+  cbgNote: '只记录路径，不会复制文件'
+  cbgNotReadable: '文件不存在或没有读取权限'
+  cbgUnsupported: '不支持的文件类型'
+  cbgNeedImage: '这是图片文件，请把类型改为图片'
+  cbgNeedVideo: '这是视频文件，请把类型改为视频'
+  cbgTooLarge: '文件过大'
+
+# ── 天气定位 ──
+weather:
+  ipLocation: 'IP 定位'
+  systemLocation: '系统定位'
+  locating: '定位中'
+  failed: '天气获取失败'
+
+# ── 日期与星期 ──
+date:
+  format: '{year}年{month}月{day}日 {weekday}'
+  weekday:
+    sun: '星期日'
+    mon: '星期一'
+    tue: '星期二'
+    wed: '星期三'
+    thu: '星期四'
+    fri: '星期五'
+    sat: '星期六'
+
+# ── 单位 ──
+unit:
+  minutes: '{value}分钟'
+  tracks: '{value}首'

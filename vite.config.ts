@@ -8,6 +8,7 @@ import Components from 'unplugin-vue-components/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import RekaResolver from 'reka-ui/resolver'
 import vueRouter from 'vue-router/vite'
+import yaml from '@modyfi/vite-plugin-yaml'
 
 const host = process.env.TAURI_DEV_HOST
 // 默认 dev 不启用 ESLint（避免每次保存都跑 lint + fix 触发二次 HMR 拖累 CPU）；
@@ -19,6 +20,7 @@ export default (): UserConfigExport => {
   return defineConfig({
     plugins: [
       vue(),
+      yaml(),
       enableEslint
         ? eslintPlugin({
             fix: true,

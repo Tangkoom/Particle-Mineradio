@@ -3,7 +3,7 @@
     <div class="pb-4 px-5">
       <div class="pb-3.75">
         <div class="text-[var(--ui-fg)] text-[14px] text-start py-2">
-          {{ t('主题') }}
+          {{ t('settings.theme') }}
         </div>
         <div
           ref="themeScrollRef"
@@ -25,7 +25,8 @@
             }"
             class="w-25 h-25 shrink-0 rounded-lg overflow-hidden cursor-pointer mr-2 border border-solid border-[var(--ui-line)] hover:border-[var(--ui-fg-dim)]"
           >
-            <component :is="theme.component" />
+            <img v-if="theme.image" :src="theme.image" class="w-full h-full object-cover" alt="" draggable="false" />
+            <component :is="theme.component" v-else />
           </div>
         </div>
       </div>
@@ -33,7 +34,7 @@
       <!-- 整体界面配色：纯黑（默认）/ 纯白 / 跟随背景亮度 -->
       <div class="pb-3.75">
         <div class="text-[var(--ui-fg)] text-[14px] text-start py-2">
-          {{ t('界面配色') }}
+          {{ t('settings.appearance') }}
         </div>
         <div class="flex items-center">
           <div
@@ -53,7 +54,7 @@
         class="mt-3 rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] p-3"
       >
         <div class="flex items-center justify-between">
-          <div class="text-[var(--ui-fg)] text-[13px]">{{ t('背景文件') }}</div>
+          <div class="text-[var(--ui-fg)] text-[13px]">{{ t('settings.cbgTitle') }}</div>
           <div class="flex items-center">
             <button
               class="setting-chip"
@@ -61,17 +62,17 @@
               @click="onPickFile"
             >
               <FolderOpen :size="13" class="mr-1" />
-              {{ t('选择文件') }}
+              {{ t('settings.cbgChoose') }}
             </button>
             <button class="setting-chip ml-2" @click="onClear">
-              {{ t('清除') }}
+              {{ t('common.clear') }}
             </button>
           </div>
         </div>
 
         <input
           v-model="pathDraft"
-          :placeholder="t('粘贴文件路径，或点击「选择文件」')"
+          :placeholder="t('settings.cbgPlaceholder')"
           spellcheck="false"
           class="mt-2 w-full h-8 box-border rounded-lg bg-[var(--ui-field)] px-2 text-[12px] text-[var(--ui-fg-soft)] outline-none placeholder:text-[var(--ui-fg-dim)]"
           @keydown.enter="void applyPath(pathDraft)"
@@ -80,7 +81,7 @@
 
         <div class="mt-2 flex items-center">
           <span class="text-[12px] text-[var(--ui-fg-muted)] mr-2">
-            {{ t('类型') }}
+            {{ t('settings.cbgKind') }}
           </span>
           <div
             v-for="option in kindOptions"
@@ -97,7 +98,7 @@
 
         <div class="mt-2 flex items-center">
           <span class="text-[12px] text-[var(--ui-fg-muted)] mr-2">
-            {{ t('字体对比') }}
+            {{ t('settings.cbgTone') }}
           </span>
           <div
             v-for="option in toneOptions"
@@ -122,13 +123,13 @@
           v-else-if="!useStore.settings.customBgPath"
           class="mt-1 text-[11px] leading-4 text-[#f5c77e]"
         >
-          {{ t('尚未选择背景文件，当前使用默认背景') }}
+          {{ t('settings.cbgEmpty') }}
         </div>
       </div>
 
       <div class="flex items-center justify-between">
         <div class="text-[var(--ui-fg)] text-[14px] text-start py-2">
-          {{ t('选择语言') }}
+          {{ t('settings.language') }}
         </div>
         <SelectRoot
           :model-value="useStore.settings.lang"
@@ -138,7 +139,7 @@
             class="inline-flex min-w-[160px] items-center justify-between rounded-lg px-[15px] text-xs leading-none h-[35px] gap-[5px] bg-[var(--ui-field)] text-[var(--ui-fg)] text-grass11 hover:bg-[var(--ui-hover)]"
             aria-label="Select language"
           >
-            <SelectValue :placeholder="t('选择语言')" class="text-[var(--ui-fg)]" />
+            <SelectValue :placeholder="t('settings.language')" class="text-[var(--ui-fg)]" />
             <ChevronDown :size="16" />
           </SelectTrigger>
 
@@ -167,7 +168,7 @@
       </div>
       <div class="flex items-center justify-between">
         <div class="text-[var(--ui-fg)] text-[14px] text-start py-2">
-          {{ t('退出时动作') }}
+          {{ t('settings.exitAction') }}
         </div>
         <div class="flex items-center">
           <div
@@ -196,12 +197,12 @@
 import { ChevronDown, FolderOpen } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { invoke } from '@tauri-apps/api/core'
-import Lines from '@src/layouts/three-bg/components/lines.vue'
-import MusicLine from '@src/layouts/three-bg/components/music-line.vue'
-import Weather from '@src/layouts/three-bg/components/weather.vue'
-import Video from '@src/layouts/three-bg/components/video.vue'
-import SkullHead from '@src/layouts/three-bg/components/skull-head.vue'
-import CustomThemePreview from './custom-theme-preview.vue'
+import linesPreview from '@src/assets/theme-previews/lines.png'
+import musicLinePreview from '@src/assets/theme-previews/music-line.png'
+import weatherPreview from '@src/assets/theme-previews/weather.png'
+import videoPreview from '@src/assets/theme-previews/video.png'
+import skullPreview from '@src/assets/theme-previews/skull.png'
+import CustomThemePreview from '../custom-theme-preview.vue'
 import { useUserStore } from '@src/stores/user'
 import type { CustomBgKind, CustomBgTone } from '@src/stores/user'
 import type { Appearance } from '@src/utils/ui-tone'
@@ -282,21 +283,26 @@ const onThemeClickCapture = (e: MouseEvent): void => {
 
 /** 整体界面配色：纯黑是历史默认，纯白给浅色壁纸用，跟随背景则按背景亮度自动切换 */
 const appearanceOptions = computed<{ label: string; value: Appearance }[]>(() => [
-  { label: '纯黑', value: 'dark' },
-  { label: '纯白', value: 'light' },
-  { label: '跟随背景', value: 'auto' }
+  { label: 'settings.appearanceDark', value: 'dark' },
+  { label: 'settings.appearanceLight', value: 'light' },
+  { label: 'settings.appearanceAuto', value: 'auto' }
 ])
 
 const updateAppearance = (value: Appearance): void => {
   useStore.setAppearance(value)
 }
 
+/**
+ * 主题缩略图一律用静态图：
+ * 原来这里挂的是真实的 three.js 场景（每个缩略图一个 canvas + 各自的动画循环），
+ * 打开设置面板会同时跑 4~5 个 WebGL 场景，滚动和切换都会卡。
+ */
 const themes = reactive<Record<string, any>[]>([
-  { value: 0, component: markRaw(Lines) },
-  { value: 1, component: markRaw(MusicLine) },
-  { value: 2, component: markRaw(Weather) },
-  { value: 3, component: markRaw(Video) },
-  { value: 4, component: markRaw(SkullHead) },
+  { value: 0, image: linesPreview },
+  { value: 1, image: musicLinePreview },
+  { value: 2, image: weatherPreview },
+  { value: 3, image: videoPreview },
+  { value: 4, image: skullPreview },
   { value: 5, component: markRaw(CustomThemePreview) }
 ])
 
@@ -322,14 +328,14 @@ const error = ref<string>('')
 const pathDraft = ref<string>(useStore.settings.customBgPath)
 
 const kindOptions = computed<{ label: string; value: CustomBgKind }[]>(() => [
-  { label: t('图片'), value: 'image' },
-  { label: t('视频'), value: 'video' }
+  { label: t('settings.cbgImage'), value: 'image' },
+  { label: t('settings.cbgVideo'), value: 'video' }
 ])
 
 const toneOptions = computed<{ label: string; value: CustomBgTone }[]>(() => [
-  { label: t('自动'), value: 'auto' },
-  { label: t('浅色'), value: 'light' },
-  { label: t('深色'), value: 'dark' }
+  { label: t('settings.cbgToneAuto'), value: 'auto' },
+  { label: t('settings.cbgToneLight'), value: 'light' },
+  { label: t('settings.cbgToneDark'), value: 'dark' }
 ])
 
 const formatSize = (bytes: number): string => {
@@ -340,10 +346,10 @@ const formatSize = (bytes: number): string => {
 const limitHint = computed(() => {
   const kind = useStore.settings.customBgKind
   const exts = (kind === 'video' ? VIDEO_EXTENSIONS : IMAGE_EXTENSIONS).join(' / ')
-  const separator = t('、分隔')
-  return `${t('支持格式')}${exts}${separator}${t('单个文件不超过')} ${formatSize(
+  const separator = t('settings.cbgSeparator')
+  return `${t('settings.cbgFormats')}${exts}${separator}${t('settings.cbgMaxSize')} ${formatSize(
     SIZE_LIMIT[kind]
-  )}${separator}${t('只记录路径，不会复制文件')}`
+  )}${separator}${t('settings.cbgNote')}`
 })
 
 watch(
@@ -374,26 +380,26 @@ const applyPath = async (raw: string, force = false, autoKind = false): Promise<
     const info = await invoke<MediaInfo>('inspect_media', { path: value })
     let kind = useStore.settings.customBgKind
     if (!info.exists) {
-      error.value = t('文件不存在或没有读取权限')
+      error.value = t('settings.cbgNotReadable')
       return
     }
     if (!info.kind) {
-      error.value = `${t('不支持的文件类型')}：.${info.ext || '未知'}`
+      error.value = `${t('settings.cbgUnsupported')}：.${info.ext || '未知'}`
       return
     }
     if (info.kind !== kind) {
       if (!autoKind) {
         error.value =
           info.kind === 'image'
-            ? t('这是图片文件，请把类型改为图片')
-            : t('这是视频文件，请把类型改为视频')
+            ? t('settings.cbgNeedImage')
+            : t('settings.cbgNeedVideo')
         return
       }
       kind = info.kind as CustomBgKind
       useStore.settings.customBgKind = kind
     }
     if (info.size > SIZE_LIMIT[kind]) {
-      error.value = `${t('文件过大')}：${formatSize(info.size)} > ${formatSize(
+      error.value = `${t('settings.cbgTooLarge')}：${formatSize(info.size)} > ${formatSize(
         SIZE_LIMIT[kind]
       )}`
       return
@@ -442,8 +448,8 @@ const onClear = (): void => {
 }
 
 const radioList = reactive<Record<string, any>[]>([
-  { name: '最小化关闭', value: 0 },
-  { name: '退出应用', value: 1 }
+  { name: 'settings.exitMinimize', value: 0 },
+  { name: 'settings.exitQuit', value: 1 }
 ])
 
 const updateTheme = (val: number): void => {
@@ -455,101 +461,4 @@ const onRadio = (val: number): void => {
 }
 </script>
 
-<style scoped lang="scss">
-.theme-scroll {
-  cursor: grab;
-  padding-bottom: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-fg-dim) transparent;
-
-  /* 主题多了「自定义」后一行放不下，放出一条细滚动条，避免最后一个被藏住 */
-  &::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--ui-fg-dim);
-    border-radius: 999px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-}
-
-/* 设置面板内容超出 500px 高时整体可滚（全局样式隐藏了滚动条，这里单独放开） */
-.settings-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-fg-dim) transparent;
-  overscroll-behavior: contain;
-
-  &::-webkit-scrollbar {
-    display: block;
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--ui-fg-dim);
-    border-radius: 999px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-}
-
-/* 类型 / 字体对比的小胶囊按钮 */
-.setting-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--ui-line);
-  background: var(--ui-chip);
-  color: var(--ui-fg-muted);
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
-
-  &:hover {
-    border-color: var(--ui-fg-dim);
-    color: var(--ui-fg);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  &.active {
-    border-color: var(--ui-fg);
-    background: var(--ui-chip-active);
-    color: var(--ui-fg);
-  }
-}
-
-.active {
-  border-color: var(--ui-fg);
-}
-
-.active-radio {
-  border-color: var(--ui-fg);
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: var(--ui-fg);
-  }
-}
-</style>
+<style scoped lang="scss" src="./style.scss"></style>

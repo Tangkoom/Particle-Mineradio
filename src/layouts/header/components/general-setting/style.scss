@@ -1,0 +1,96 @@
+.theme-scroll {
+  cursor: grab;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-fg-dim) transparent;
+
+  /* 主题多了「自定义」后一行放不下，放出一条细滚动条，避免最后一个被藏住 */
+  &::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ui-fg-dim);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* 设置面板内容超出 500px 高时整体可滚（全局样式隐藏了滚动条，这里单独放开） */
+.settings-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-fg-dim) transparent;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ui-fg-dim);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* 类型 / 字体对比的小胶囊按钮 */
+.setting-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-chip);
+  color: var(--ui-fg-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+
+  &:hover {
+    border-color: var(--ui-fg-dim);
+    color: var(--ui-fg);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &.active {
+    border-color: var(--ui-fg);
+    background: var(--ui-chip-active);
+    color: var(--ui-fg);
+  }
+}
+
+.active {
+  border-color: var(--ui-fg);
+}
+
+.active-radio {
+  border-color: var(--ui-fg);
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--ui-fg);
+  }
+}

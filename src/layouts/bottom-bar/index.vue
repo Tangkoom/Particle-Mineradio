@@ -51,7 +51,7 @@
         </div>
         <div class="ml-1.5 min-w-0">
           <div class="text-[var(--ui-fg)] text-[14px] truncate w-31.5">
-            {{ playerStore.current?.name || t('未在播放') }}
+            {{ playerStore.current?.name || t('player.notPlaying') }}
           </div>
           <div class="text-[var(--ui-fg)] text-[12px] truncate w-31.5">
             {{ playerStore.current?.artist || '--' }}
@@ -140,7 +140,7 @@
           :class="{ 'text-[var(--ui-fg-dim)]!': !lyricsActive }"
           @click="toggleLyrics"
         >
-          {{ t('词') }}
+          {{ t('player.lyrics') }}
         </div>
         <!-- 音量：图标点击静音，hover 出垂直滑条 -->
         <div
@@ -241,7 +241,7 @@ const qualityOptions = NETEASE_QUALITY_OPTIONS
 const currentQualityLabel = computed(
   () =>
     qualityOptions.find((o) => o.value === playerStore.quality)?.label ??
-    t('极高')
+    t('player.quality.highest')
 )
 
 /** 音质标签参与翻译，随语言切换实时更新 */

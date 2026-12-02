@@ -29,6 +29,7 @@ const resolveDefaultSkullAssetUrl = (): string => skullPointsUrl
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import * as THREE from 'three'
+import { backgroundFrameDue, isBackgroundPaused } from '@src/utils/bg-pause'
 
 /* ------------------------------ 参数 ------------------------------ */
 
@@ -1005,6 +1006,13 @@ const syncPropChanges = (): void => {
 const frame = (now: number): void => {
   if (disposed) return
   rafId = requestAnimationFrame(frame)
+  // 弹窗盖住背景时停帧（原因见 utils/bg-pause.ts）
+  if (isBackgroundPaused()) {
+    lastFrameAt = now
+    return
+  }
+  // 装饰性背景 30fps 足够：玻璃面板的模糊重算次数随之减半
+  if (!backgroundFrameDue(lastFrameAt, now)) return
   const dt = lastFrameAt
     ? clampRange((now - lastFrameAt) / 1000, 0.001, 0.05)
     : 0.016
@@ -1155,15 +1163,4 @@ const setAudioLevels = (levels: Partial<SkullAudioLevels>): void => {
 defineExpose({ resetView, setAudioLevels })
 </script>
 
-<style scoped>
-.skull-yui7w {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: v-bind(
-    'props.background === "transparent" ? "transparent" : props.background'
-  );
-  touch-action: pan-y;
-}
-</style>
+<style scoped src="./style.scss"></style>

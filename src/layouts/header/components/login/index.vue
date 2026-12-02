@@ -12,7 +12,7 @@
           v-if="userStore.profile?.avatarUrl"
           class="h-full w-full rounded-inherit object-cover"
           :src="userStore.profile.avatarUrl"
-          :alt="t('用户头像')"
+          :alt="t('login.avatar')"
         />
         <User v-else color="currentColor" :size="18" />
       </AvatarRoot>
@@ -20,8 +20,8 @@
         {{
           userStore.profile?.nickname?.trim() ||
           (userStore.profile
-            ? t(userStore.profile.provider === 'qq' ? 'QQ音乐' : '网易云')
-            : t('未登录'))
+            ? t(userStore.profile.provider === 'qq' ? 'login.providerQq' : 'login.providerNetease')
+            : t('common.notLoggedIn'))
         }}
       </div>
     </div>
@@ -33,7 +33,7 @@
           :class="{ 'opacity-40 pointer-events-none': !userStore.isLoggedIn }"
           @click="handleLogout"
         >
-          {{ t('退出当前账号') }}
+          {{ t('login.logout') }}
         </div>
         <div
           id="common-transparent"
@@ -49,58 +49,14 @@
           class="pb-5 px-1 flex justify-around relative min-h-[228px]"
         >
           <div class="flex flex-col gap-3 w-59">
-            <div
+            <LoginProviderCard
               v-for="provider in providers"
               :key="provider.id"
-              class="login-platform-tabs relative flex items-center px-2.75"
-              :class="{
-                'login-platform-active':
-                  provider.id === userStore.activeProvider
-              }"
-            >
-              <div
-                class="w-4 h-8 border border-solid border-[rgba(255,226,225,.1)] rounded-full flex items-center justify-center"
-              >
-                <Menu :size="16" color="rgba(255,226,225,.9)" />
-              </div>
-              <div class="flex items-center pl-2.75 min-w-0 flex-1">
-                <div class="shrink-0">
-                  <img
-                    v-if="provider.profile?.avatarUrl"
-                    :src="provider.profile.avatarUrl"
-                    alt=""
-                    class="w-7.75 h-7.75 rounded-[10px] object-cover"
-                  />
-                  <span v-else class="provider-logo">{{ provider.logo }}</span>
-                </div>
-                <div class="pl-2.75 min-w-0">
-                  <b class="text-[var(--ui-fg)] text-[13px] block truncate">{{
-                    provider.profile?.nickname?.trim() || provider.name
-                  }}</b>
-                  <small
-                    class="font-bold text-[10px]"
-                    :class="
-                      provider.profile
-                        ? 'text-emerald-400'
-                        : 'text-[var(--ui-fg-dim)]'
-                    "
-                  >
-                    {{ provider.profile ? t('已登录') : t('未登录') }}
-                  </small>
-                </div>
-                <small
-                  v-if="provider.profile?.vipType"
-                  class="text-yellow-500 font-bold pl-2.75"
-                  >VIP</small
-                >
-                <span
-                  :ref="(el) => setSourceRef(provider.id, el)"
-                  class="flow-port -right-1.5"
-                  :title="t('拖到 MR 接入口')"
-                  @mousedown.stop.prevent="startConnect($event, provider.id)"
-                ></span>
-              </div>
-            </div>
+              :provider="provider"
+              :active="provider.id === userStore.activeProvider"
+              @connect="(event: MouseEvent) => startConnect(event, provider.id)"
+              @ready="(el: HTMLElement | null) => setSourceRef(provider.id, el)"
+            />
           </div>
 
           <div class="login-platform-tabs w-50 relative p-4">
@@ -111,7 +67,7 @@
                 'flow-port-active': isConnecting,
                 'flow-port-connected': isConnected
               }"
-              :title="t('MR 接入口')"
+              :title="t('login.targetPort')"
             ></span>
             <div class="flex items-center pb-2.75">
               <div class="login-node-orb w-10! h-10!">MR</div>
@@ -122,33 +78,22 @@
                   MR
                 </div>
                 <div class="text-[var(--ui-fg-dim)] text-[10px]">
-                  {{ isConnected ? t('已接入') : t('等待接入') }}
+                  {{ isConnected ? t('common.connected') : t('login.waiting') }}
                 </div>
               </div>
             </div>
-            <div class="login-mode-nodes">
-              <div
-                style="box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05)"
-                class="flex items-center p-1.5 mb-2.75 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
-              >
-                <div class="provider-logo">
-                  {{ connectedProvider === 'qq' ? 'QQ' : 'NE' }}
-                </div>
-                <b
-                  class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75 truncate"
-                >
-                  {{ connectedProviderName }}
-                </b>
-              </div>
-              <div
-                class="flex items-center p-1.5 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
-              >
-                <div class="provider-logo">SRC</div>
-                <b class="font-bold text-[var(--ui-fg)] text-[13px] pl-2.75">
-                  {{ t('搜索源跟随连线') }}
-                </b>
-              </div>
-            </div>
+            <LoginQrPanel
+              v-if="qrPhase !== 'idle'"
+              :phase="qrPhase"
+              :image="qrImage"
+              :hint="qrHint"
+              @refresh="refreshQr"
+            />
+            <LoginNodes
+              v-else
+              :provider="connectedProvider"
+              :name="connectedProviderName"
+            />
           </div>
 
           <svg
@@ -177,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { Menu, User, X } from '@lucide/vue'
+import { User, X } from '@lucide/vue'
 import type { MusicProvider, NeteaseProfile } from '@src/utils/netease'
 import {
   getActiveUserPlaylists,
@@ -187,6 +132,11 @@ import {
 } from '@src/utils/provider'
 import { useUserStore } from '@src/stores/user'
 import { usePlayerStore } from '@src/stores/player'
+import LoginQrPanel from './components/LoginQrPanel.vue'
+import LoginNodes from './components/LoginNodes.vue'
+import LoginProviderCard from './components/LoginProviderCard.vue'
+import { useQrLogin } from './composables/useQrLogin'
+import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 interface Point {
@@ -209,13 +159,13 @@ const pendingProvider = ref<MusicProvider>('netease')
 const providers = computed(() => [
   {
     id: 'netease' as const,
-    name: t('网易云音乐'),
+    name: t('login.providerNetease'),
     logo: 'NE',
     profile: userStore.accounts.netease.profile
   },
   {
     id: 'qq' as const,
-    name: t('QQ音乐'),
+    name: t('login.providerQq'),
     logo: 'QQ',
     profile: userStore.accounts.qq.profile
   }
@@ -226,7 +176,7 @@ const connectedProviderItem = computed(() => {
   return providers.value.find((item) => item.id === connectedProvider.value)
 })
 const connectedProviderName = computed(
-  () => connectedProviderItem.value?.name || t('未连接')
+  () => connectedProviderItem.value?.name || t('common.disconnected')
 )
 
 // ============ 节点连线 ============
@@ -297,6 +247,8 @@ const onConnectMove = (e: MouseEvent): void => {
 }
 
 const startConnect = (e: MouseEvent, provider: MusicProvider): void => {
+  // 正在扫上一张码时又拖了另一条线：先取消上一轮轮询
+  if (qrPhase.value !== 'idle') stopQrLogin()
   const source = sourceRefs[provider]
   if (!source || !flowSvgRef.value) return
   pendingProvider.value = provider
@@ -350,6 +302,7 @@ const openDialog = (): void => {
 }
 
 const close = (): void => {
+  stopQrLogin()
   isShow.value = false
 }
 
@@ -373,6 +326,32 @@ const disconnectFlow = (): void => {
   connections.value = []
   isConnected.value = false
 }
+
+/**
+ * 重新量一次连线端点。
+ * 右侧面板高度会随二维码、提示文案变化（二维码面板一出现，接入口就下移），
+ * 只在连接那一刻画一次的话，线会停在半空，看着像没接上。
+ */
+const remeasureFlow = (): void => {
+  const provider = connectedProvider.value
+  if (provider && isConnected.value) connectFlow(provider)
+}
+
+let flowObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  const host = flowSvgRef.value?.parentElement
+  if (!host || typeof ResizeObserver === 'undefined') return
+  flowObserver = new ResizeObserver(() => remeasureFlow())
+  flowObserver.observe(host)
+})
+
+onBeforeUnmount(() => {
+  flowObserver?.disconnect()
+  flowObserver = null
+  stopQrLogin()
+})
+
 
 /** 切换当前使用的音乐源，并重新拉取该账号的歌单 / 最近播放 */
 const activateProvider = async (provider: MusicProvider): Promise<void> => {
@@ -404,8 +383,77 @@ const connectProvider = async (provider: MusicProvider): Promise<void> => {
   await handleLogin(provider)
 }
 
-/** 打开对应平台登录窗口，登录成功后保存用户信息并拉取歌单与最近播放 */
+/* ============================== 扫码登录 ==============================
+ * 网易云的二维码登录完全可以在右侧面板里完成：
+ *   1. 通过隐藏桥接窗口 POST /api/login/qrcode/unikey 拿 key
+ *   2. 把 `https://music.163.com/login?codekey=<key>` 编码成本地二维码
+ *   3. 每 2 秒轮询 /api/login/qrcode/client/login 等 803（授权成功）
+ *   4. Cookie 落在桥接窗口里，随后 fetchProfile 拿资料
+ * 全程不需要弹出网易云网页。QQ 音乐的扫码握手依赖 ptlogin 的 cookie 链，仍走窗口。
+ */
+const { qrPhase, qrImage, qrError, qrHint, stopQrLogin, runQrLogin } =
+  useQrLogin()
+
+// 扫码面板的状态一变（出码 / 已扫描 / 过期 / 出错），高度都会变，跟着重算连线
+watch(qrPhase, () => {
+  nextTick(() => remeasureFlow())
+})
+
+/** 当前扫码流程的取消句柄（换来源 / 关弹窗时 abort） */
+let qrAbort: AbortController | null = null
+
+/** 走进扫码流程（重新扫码 / 过期刷新也复用这里） */
+const beginQrFlow = async (provider: MusicProvider): Promise<void> => {
+  stopQrLogin()
+  logging.value = true
+  // 一拖上线就把连线画出来，右侧同时出二维码，视觉上「连上了正在等扫码」
+  connectFlow(provider)
+  const controller = new AbortController()
+  qrAbort = controller
+  try {
+    const profile = await runQrLogin(controller.signal)
+    if (!profile) {
+      disconnectFlow()
+      return
+    }
+    userStore.setProfile(profile)
+    playerStore.stop()
+    userStore.setActiveProvider(provider)
+    qrPhase.value = 'idle'
+    qrImage.value = ''
+    connectFlow(provider)
+    await activateProvider(provider)
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      qrPhase.value = 'error'
+      qrError.value = error instanceof Error ? error.message : String(error)
+    }
+    disconnectFlow()
+  } finally {
+    if (qrAbort === controller) qrAbort = null
+    logging.value = false
+  }
+}
+
+/** 点击二维码区域刷新（过期 / 出错时） */
+const refreshQr = (): void => {
+  if (!logging.value) return
+  void beginQrFlow(pendingProvider.value)
+}
+
+/** 连线：已登录直接切源，未登录则网易云走内嵌二维码、QQ 走登录窗口 */
 const handleLogin = async (provider: MusicProvider): Promise<void> => {
+  if (logging.value) return
+  pendingProvider.value = provider
+  if (provider === 'qq') {
+    await handleWindowLogin(provider)
+    return
+  }
+  await beginQrFlow(provider)
+}
+
+/** 打开对应平台登录窗口（QQ 音乐仍走窗口扫码），成功后保存用户信息并拉取歌单 */
+const handleWindowLogin = async (provider: MusicProvider): Promise<void> => {
   if (logging.value) return
   logging.value = true
   try {
@@ -445,134 +493,5 @@ const handleLogout = async (): Promise<void> => {
 }
 </script>
 
-<style scoped lang="scss">
-.provider-logo,
-.login-node-orb {
-  width: 31px;
-  height: 31px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 950;
-  letter-spacing: 0.04em;
-  color: #fff;
-  background: rgba(var(--fc-accent-rgb), 0.14);
-  box-shadow:
-    0 0 14px rgba(var(--fc-accent-rgb), 0.13),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.login-platform-tabs {
-  height: auto;
-  min-height: 52px;
-  border-radius: 13px;
-  border-color: rgba(255, 255, 255, 0.05);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.042),
-    rgba(255, 255, 255, 0.014)
-  );
-  cursor: pointer;
-  letter-spacing: 0;
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    background 0.18s ease,
-    box-shadow 0.18s ease;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 0 12px rgba(255, 255, 255, 0.13);
-}
-
-.login-platform-active {
-  background: linear-gradient(
-    90deg,
-    rgba(var(--fc-accent-rgb), 0.12),
-    rgba(255, 255, 255, 0.02)
-  );
-  box-shadow:
-    inset 0 0 0 1px rgba(var(--fc-accent-rgb), 0.32),
-    0 0 18px rgba(var(--fc-accent-rgb), 0.12);
-}
-
-.flow-port {
-  position: absolute;
-  top: 50%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--fc-accent-rgb), 0.58);
-  background: rgba(9, 11, 16, 0.94);
-  box-shadow:
-    0 0 0 3px rgba(var(--fc-accent-rgb), 0.07),
-    0 0 11px rgba(var(--fc-accent-rgb), 0.2),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  cursor: crosshair;
-  z-index: 8;
-  opacity: 0.62;
-  transform: translateY(-50%);
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease,
-    border-color 0.16s ease,
-    background 0.16s ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border-radius: inherit;
-    background: rgba(var(--fc-accent-rgb), 0.82);
-    box-shadow: 0 0 8px rgba(var(--fc-accent-rgb), 0.35);
-  }
-}
-
-.flow-port-active {
-  opacity: 1;
-  border-color: rgba(var(--fc-accent-rgb), 1);
-  box-shadow:
-    0 0 0 3px rgba(var(--fc-accent-rgb), 0.18),
-    0 0 16px rgba(var(--fc-accent-rgb), 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  transform: translateY(-50%) scale(1.18);
-}
-
-.flow-port-connected {
-  opacity: 1;
-  border-color: rgba(var(--fc-accent-rgb), 0.9);
-}
-
-.flow-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-  z-index: 6;
-}
-
-.flow-temp-path {
-  stroke: rgba(var(--fc-accent-rgb), 0.95);
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(var(--fc-accent-rgb), 0.45));
-  animation: flow-dash 0.5s linear infinite;
-}
-
-.flow-path {
-  stroke: rgba(var(--fc-accent-rgb), 0.85);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(var(--fc-accent-rgb), 0.4));
-}
-
-@keyframes flow-dash {
-  to {
-    stroke-dashoffset: -11;
-  }
-}
-</style>
+<!-- 子组件也复用 .provider-logo / .flow-port 等类，所以这里不做 scoped -->
+<style lang="scss" src="./style.scss"></style>

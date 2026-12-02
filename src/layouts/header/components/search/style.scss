@@ -1,0 +1,39 @@
+/* 下拉面板位于 .titlebar（-webkit-app-region: drag）内部，
+   若不声明 no-drag，WebView2 会把整块面板当作窗口拖拽区，
+   滚轮/点击会被标题栏命中测试吞掉，列表就滚不动了 */
+.search-panel {
+  -webkit-app-region: no-drag;
+}
+
+/* 白色主题：下拉面板同样走 Mac 毛玻璃，和设置弹窗 / 队列面板保持一致 */
+html[data-ui-tone='light'] .search-panel {
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow:
+    0 24px 60px rgba(15, 17, 21, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(44px) saturate(1.8);
+  -webkit-backdrop-filter: blur(44px) saturate(1.8);
+}
+
+.search-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-fg-dim) transparent;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ui-fg-dim);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--ui-fg-muted);
+  }
+}

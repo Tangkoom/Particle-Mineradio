@@ -1,10 +1,7 @@
 import { createI18n } from 'vue-i18n'
-import messages from '@src/layouts/lang.json'
+import zh from './lang/zh_cn.yaml'
+import en from './lang/en.yaml'
 
-/**
- * 语言包以「中文原文」作为 key（见 src/layouts/lang.json），
- * 因此 zh 词条既是翻译也是兜底值，缺失时 t() 会原样返回中文 key。
- */
 export type AppLocale = 'zh' | 'en'
 
 export const SUPPORTED_LOCALES: AppLocale[] = ['zh', 'en']
@@ -18,8 +15,11 @@ const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
   fallbackLocale: DEFAULT_LOCALE,
-  globalInjection: true, // 启用模板里的 $t
-  messages
+  globalInjection: true,
+  messages: {
+    zh,
+    en
+  }
 })
 
 /** 读取当前语言 */

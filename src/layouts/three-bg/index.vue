@@ -14,9 +14,9 @@
 <script setup lang="ts">
 import Lines from './components/lines.vue'
 import MusicLine from './components/music-line.vue'
-import Weather from './components/weather.vue'
+import Weather from './components/weather/index.vue'
 import Video from './components/video.vue'
-import SkullHead from './components/skull-head.vue'
+import SkullHead from './components/skull-head/index.vue'
 import CustomBg from './components/custom-bg.vue'
 import { useUserStore } from '@src/stores/user'
 import { setMeasuredTone } from '@src/utils/ui-tone'

@@ -10,7 +10,7 @@
         ref="inputRef"
         v-model="keyword"
         class="w-full outline-none h-full bg-transparent placeholder-[var(--ui-fg-dim)] text-[var(--ui-fg)]"
-        :placeholder="t('请输入要搜索的歌词、歌手、专辑')"
+        :placeholder="t('search.placeholder')"
         @focus="onFocus"
         @blur="onBlur"
         @input="onInput"
@@ -80,45 +80,15 @@
         </div>
 
         <template v-else>
-          <div v-if="loading" class="px-3 py-3 text-center text-xs font-medium text-[var(--ui-fg-muted)]">
-            搜索中…
-          </div>
-
-          <div v-else-if="error" class="px-3 py-3 text-center text-xs font-medium text-red-400">
-            {{ error }}
-          </div>
-
-          <div
-            v-else-if="!flatOptions.length"
-            class="px-3 py-3 text-center text-xs font-medium text-[var(--ui-fg-muted)]"
-          >
-            没有找到相关歌曲
-          </div>
-
-          <div v-for="group in options" :key="group.name">
-            <div class="px-10 pb-1 pt-2 text-[11px] font-medium tracking-wide text-[var(--ui-fg-dim)]">
-              {{ group.name }}
-            </div>
-
-            <button
-              v-for="(option, index) in group.children"
-              :key="option.song.id"
-              type="button"
-              data-result
-              class="flex w-full cursor-pointer select-none items-center gap-3 rounded-xl py-2.5 pl-10 pr-3 text-left text-[13px] leading-none text-[var(--ui-fg-soft)] outline-none transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
-              :class="{ 'bg-[var(--ui-chip-active)] text-[var(--ui-fg)]': activeIndex === groupStart(group) + index }"
-              @mouseenter="activeIndex = groupStart(group) + index"
-              @mousedown.prevent
-              @click="onSelectSong(option)"
-            >
-              <span class="min-w-0 flex-1 truncate">
-                {{ option.name }}
-              </span>
-              <span class="max-w-[45%] shrink-0 truncate text-[11px] text-[var(--ui-fg-dim)]">
-                {{ option.song.artist }}
-              </span>
-            </button>
-          </div>
+          <SearchResults
+            :loading="loading"
+            :error="error"
+            :groups="options"
+            :total="flatOptions.length"
+            :active-index="activeIndex"
+            @select="onSelectSong"
+            @activate="activeIndex = $event"
+          />
         </template>
       </div>
     </div>
@@ -127,6 +97,7 @@
 
 <script setup lang="ts">
 import { Search, X } from '@lucide/vue'
+import SearchResults from './components/SearchResults.vue'
 import { searchActiveSongs } from '@src/utils/provider'
 import type { NeteaseSong } from '@src/utils/netease'
 import { usePlayerStore } from '@src/stores/player'
@@ -441,15 +412,6 @@ const onSelectSong = (option: SongOption): void => {
   inputRef.value?.blur()
 }
 
-const groupStart = (group: { children: SongOption[] }): number => {
-  let start = 0
-  for (const item of options.value) {
-    if (item === group) return start
-    start += item.children.length
-  }
-  return start
-}
-
 /** 把滚轮 deltaY 统一换算成像素（部分鼠标驱动/触控板会按行或按页上报） */
 const wheelPixels = (event: WheelEvent, el: HTMLElement): number => {
   if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return event.deltaY * 36
@@ -517,44 +479,4 @@ watch([isFocus, flatOptions], () => {
 
 </script>
 
-<style lang="scss">
-/* 下拉面板位于 .titlebar（-webkit-app-region: drag）内部，
-   若不声明 no-drag，WebView2 会把整块面板当作窗口拖拽区，
-   滚轮/点击会被标题栏命中测试吞掉，列表就滚不动了 */
-.search-panel {
-  -webkit-app-region: no-drag;
-}
-
-/* 白色主题：下拉面板同样走 Mac 毛玻璃，和设置弹窗 / 队列面板保持一致 */
-html[data-ui-tone='light'] .search-panel {
-  border-color: rgba(255, 255, 255, 0.7) !important;
-  box-shadow:
-    0 24px 60px rgba(15, 17, 21, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(44px) saturate(1.8);
-  -webkit-backdrop-filter: blur(44px) saturate(1.8);
-}
-
-.search-list {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-fg-dim) transparent;
-
-  &::-webkit-scrollbar {
-    display: block;
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--ui-fg-dim);
-    border-radius: 999px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: var(--ui-fg-muted);
-  }
-}
-</style>
+<style lang="scss" src="./style.scss"></style>

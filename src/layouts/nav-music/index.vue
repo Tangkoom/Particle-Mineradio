@@ -6,10 +6,10 @@
   >
     <div class="playlist-panel-sticky rounded-2xl p-[8px_12px]">
       <div class="flex items-center font-bold text-[var(--ui-fg)] text-[14px]">
-        {{ t('歌单 / 列表') }}
+        {{ t('queue.title') }}
       </div>
       <div class="text-[10px] text-[var(--ui-fg-dim)] mt-1">
-        {{ t('QUEUE · 鼠标点击其他地方自动隐藏') }}
+        {{ t('queue.hint') }}
       </div>
       <div class="flex items-center gap-2 mt-2">
         <div
@@ -59,9 +59,9 @@ const playerStore = usePlayerStore()
 
 const currentActive = ref<number>(1)
 const tabList = ref<Record<string, any>[]>([
-  { name: '当前队列', value: 1 },
-  { name: '我的歌单', value: 2 },
-  { name: '我的播客', value: 3 }
+  { name: 'queue.tabQueue', value: 1 },
+  { name: 'queue.tabMine', value: 2 },
+  { name: 'queue.tabPodcast', value: 3 }
 ])
 
 const selectedPlaylist = ref<NeteasePlaylist | null>(null)

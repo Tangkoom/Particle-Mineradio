@@ -4,13 +4,13 @@
     class="flex items-center justify-center gap-2 mt-3.5 text-[12px] text-[var(--ui-fg-muted)]"
   >
     <LoaderCircle :size="14" class="animate-spin" />
-    {{ t('加载中…') }}
+    {{ t('common.loading') }}
   </div>
   <div
     v-else-if="!musicList.length"
     class="mt-3.5 text-center text-[12px] text-[var(--ui-fg-dim)]"
   >
-    {{ t('该歌单暂无可播放歌曲') }}
+    {{ t('queue.empty') }}
   </div>
   <div
     v-else
@@ -95,7 +95,11 @@ const emits = defineEmits<{
 
 const playerStore = usePlayerStore()
 
-const musicList = ref<NeteaseSong[]>([])
+/** 歌单分支自己拉的曲目；queue 分支直接用父组件传进来的 songs */
+const loadedSongs = ref<NeteaseSong[]>([])
+const musicList = computed<NeteaseSong[]>(() =>
+  props.songs?.length ? props.songs : loadedSongs.value
+)
 const loading = ref(false)
 
 /** 封面 404 时隐藏，避免出现浏览器破图图标 */
@@ -173,20 +177,18 @@ const onScroll = (): void => {
 const loadSongs = async (): Promise<void> => {
   loading.value = true
   try {
-    // 优先使用直接传入的歌曲数组（每日推荐/最近播放），否则按歌单拉取
-    if (props.songs && props.songs.length) {
-      musicList.value = props.songs
-    } else if (props.playlist) {
-      musicList.value = await getActivePlaylistSongs(props.playlist)
-    } else {
-      musicList.value = []
+    // 外部直接传了歌曲（每日推荐 / 最近播放 / 播放器队列）就不用拉接口
+    if (!props.songs?.length && props.playlist) {
+      loadedSongs.value = await getActivePlaylistSongs(props.playlist)
+    } else if (!props.songs?.length) {
+      loadedSongs.value = []
     }
     renderStart.value = 0
     if (scrollRef.value) scrollRef.value.scrollTop = 0
     await nextTick()
     applyScroll()
   } catch (error) {
-    musicList.value = []
+    loadedSongs.value = []
     playerStore.error = error instanceof Error ? error.message : '加载歌单失败'
   } finally {
     loading.value = false
@@ -203,6 +205,21 @@ onMounted(() => {
   void loadSongs()
   applyScroll()
 })
+
+// 队列内容变化（播放器里换歌、追加歌曲）时重置渲染窗口
+watch(
+  () => [props.songs, props.songs?.length] as const,
+  () => {
+    renderStart.value = 0
+    void nextTick(applyScroll)
+  }
+)
+
+// 歌单切换时重新拉取
+watch(
+  () => props.playlist,
+  () => void loadSongs()
+)
 
 onBeforeUnmount(() => {
   if (rafId !== null) cancelAnimationFrame(rafId)

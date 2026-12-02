@@ -37,8 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import Login from './components/login.vue'
-import ComSearch from './components/search.vue'
+import Login from './components/login/index.vue'
+import ComSearch from './components/search/index.vue'
 import Setting from './components/settings.vue'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { invoke } from '@tauri-apps/api/core'

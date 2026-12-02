@@ -4,20 +4,10 @@
 
 <script setup lang="ts">
 import * as THREE from 'three'
+import { backgroundFrameDue, isBackgroundPaused } from '@src/utils/bg-pause'
 import { usePlayerStore } from '@src/stores/player'
 import type { NeteaseLyricLine, NeteaseSong } from '@src/utils/netease'
 import { getActiveLyric } from '@src/utils/provider'
-
-/**
- * 音频可视化 + 3D 歌词
- *
- * - 频谱环：64 根柱状条围绕原点环形排列，由 AnalyserNode 的 FFT 频域数据驱动高度
- * - 3D 歌词：每行文字用 canvas 渲染成 CanvasTexture 贴到 PlaneGeometry，
- *   按当前播放时间高亮当前行，其余行沿 z 轴向后渐隐
- *
- * 注意：AudioContext / AnalyserNode / MediaElementSource 由 player store 统一持有，
- * 本组件只读取频谱数据，不创建/销毁音频 graph，避免组件卸载导致播放无声。
- */
 
 const containerRef = useTemplateRef<HTMLElement>('containerRef')
 
@@ -278,9 +268,13 @@ const loadLyrics = async (song: NeteaseSong): Promise<void> => {
 
 const animate = (): void => {
   rafId = requestAnimationFrame(animate)
+  // 弹窗盖住背景时停帧（原因见 utils/bg-pause.ts）
+  if (isBackgroundPaused()) return
 
   // 计算真实帧间隔（秒），用于滚轮回弹 / 伪频谱推进
   const now = performance.now()
+  // 装饰性背景 30fps 足够：玻璃面板的模糊重算次数随之减半
+  if (!backgroundFrameDue(lastFrameTime, now)) return
   lastFrameDt = Math.min(0.1, (now - lastFrameTime) / 1000)
   lastFrameTime = now
 
