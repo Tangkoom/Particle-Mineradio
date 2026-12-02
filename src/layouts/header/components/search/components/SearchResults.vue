@@ -39,6 +39,13 @@
         @error="markBroken(option.song.id)"
       />
       <span v-else class="h-8 w-8 shrink-0 rounded-md bg-[var(--ui-chip)]" />
+      <span
+        v-if="songBadge(option.song)"
+        class="shrink-0 rounded-[4px] px-1 py-[1px] text-[10px] leading-none"
+        :class="badgeClass(option.song)"
+      >
+        {{ t(songBadgeLabelKey(songBadge(option.song))) }}
+      </span>
       <span class="min-w-0 flex-1 truncate">{{ option.name }}</span>
       <span class="max-w-[45%] shrink-0 truncate text-[11px] text-[var(--ui-fg-dim)]">
         {{ option.song.artist }}
@@ -49,7 +56,9 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { NeteaseSong } from '@src/utils/netease'
+import { songBadge, songBadgeLabelKey } from '@src/utils/song-badge'
 export interface SearchSongOption {
   name: string
   song: NeteaseSong
@@ -58,6 +67,20 @@ export interface SearchSongOption {
 export type SearchGroup = {
   name: string
   children: SearchSongOption[]
+}
+
+const { t } = useI18n({ useScope: 'global' })
+
+/** VIP 金色、付费橙色、试听灰色 */
+const badgeClass = (song: NeteaseSong): string => {
+  switch (songBadge(song)) {
+    case 'vip':
+      return 'bg-[rgba(245,199,126,0.16)] text-[#f5c77e]'
+    case 'pay':
+      return 'bg-[rgba(255,138,76,0.16)] text-[#ff9a5c]'
+    default:
+      return 'bg-[var(--ui-chip)] text-[var(--ui-fg-dim)]'
+  }
 }
 
 const props = defineProps<{

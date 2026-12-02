@@ -88,6 +88,10 @@ export function useQrLogin(): {
       const { unikey, url } = await beginQrLogin()
       if (!alive()) return null
       qrImage.value = createQrDataUrl(url)
+      // 开发期诊断：把当前轮询用的 key 暴露到 window，方便排查扫码无回调
+      if (import.meta.env.DEV) {
+        ;(window as unknown as Record<string, string>).__neteaseQrKey = unikey
+      }
       qrPhase.value = 'waiting'
 
       const profile = await waitForQrLogin(unikey, {

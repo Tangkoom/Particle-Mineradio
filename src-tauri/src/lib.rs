@@ -1,6 +1,7 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 mod installer;
 mod media;
+mod netease;
 mod tray;
 mod util;
 mod windows;
@@ -45,6 +46,9 @@ pub fn run() {
         .plugin(tauri_plugin_geolocation::init())
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
+            // 网易云接口代理：会话 Cookie 持久化在应用数据目录
+            app.manage(netease::NeteaseState::new(app.handle()));
+
             if mode.is_setup() {
                 // 安装 / 卸载模式：只展示安装界面，不加载主界面。
                 installer::show_setup_window(app.handle(), mode);
@@ -58,6 +62,12 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             greet,
+            netease::netease_request,
+            netease::netease_qr_begin,
+            netease::netease_qr_check,
+            netease::netease_account,
+            netease::netease_session,
+            netease::netease_logout,
             eval_in_window,
             media::pick_media_file,
             media::inspect_media,

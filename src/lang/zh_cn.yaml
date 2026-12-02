@@ -10,6 +10,9 @@ common:
   loggedIn: '已登录'
   connected: '已接入'
   custom: '自定义'
+  vip: 'VIP'
+  pay: '付费'
+  free: '免费'
   clear: '清除'
   retry: '点击重试'
 

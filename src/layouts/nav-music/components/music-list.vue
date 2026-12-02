@@ -54,8 +54,17 @@
             @error="hideBrokenCover"
           />
           <div class="min-w-0 flex-1">
-            <div class="text-[12px] text-[var(--ui-fg-soft)] truncate">
-              {{ entry.name }}
+            <div class="flex items-center gap-1.5">
+              <span
+                v-if="songBadge(entry)"
+                class="shrink-0 rounded-[4px] px-1 py-[1px] text-[10px] leading-none"
+                :class="badgeClass(entry)"
+              >
+                {{ t(songBadgeLabelKey(songBadge(entry))) }}
+              </span>
+              <span class="text-[12px] text-[var(--ui-fg-soft)] truncate">
+                {{ entry.name }}
+              </span>
             </div>
             <div class="text-[10.5px] text-[var(--ui-fg-dim)] truncate">
               {{ entry.artist }}
@@ -80,6 +89,7 @@ import type {
   NeteaseSong
 } from '@src/utils/netease'
 import { getActivePlaylistSongs } from '@src/utils/provider'
+import { songBadge, songBadgeLabelKey } from '@src/utils/song-badge'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -92,6 +102,18 @@ const props = defineProps<{
 const emits = defineEmits<{
   (e: 'at-bottom', value: boolean): void
 }>()
+
+/** VIP 金色、付费橙色、试听灰色 */
+const badgeClass = (song: NeteaseSong): string => {
+  switch (songBadge(song)) {
+    case 'vip':
+      return 'bg-[rgba(245,199,126,0.16)] text-[#f5c77e]'
+    case 'pay':
+      return 'bg-[rgba(255,138,76,0.16)] text-[#ff9a5c]'
+    default:
+      return 'bg-[var(--ui-chip)] text-[var(--ui-fg-dim)]'
+  }
+}
 
 const playerStore = usePlayerStore()
 
