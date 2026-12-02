@@ -55,8 +55,10 @@ const props = withDefaults(
   defineProps<{
     /** 是否允许鼠标控制 canvas（沉浸模式下才开启） */
     controllable?: boolean
+    /** 3D 歌词舞台开启时隐藏本组件自带的歌词，避免重复 */
+    showLyrics?: boolean
   }>(),
-  { controllable: false }
+  { controllable: false, showLyrics: true }
 )
 
 const playerStore = usePlayerStore()
@@ -169,8 +171,8 @@ const initScene = (): void => {
 
 /** 滚轮上下滚动查看歌词：累计 deltaY 到 lyricScrollOffset */
 const onWheel = (e: WheelEvent): void => {
-  // 非沉浸式（歌词隐藏）时不响应滚轮
-  if (!props.controllable) return
+  // 非沉浸式（歌词隐藏）或交给独立歌词舞台时不响应滚轮
+  if (!props.controllable || !props.showLyrics) return
   // 只在鼠标位于本组件容器范围内时拦截（使用缓存的矩形避免强制 layout）
   const rect = containerRect
   if (!rect) return
@@ -348,9 +350,15 @@ const animate = (): void => {
   }
 
   // ===== 歌词：仅沉浸式显示，按当前播放时间定位行 =====
-  lyricGroup.visible = props.controllable
-  if (props.controllable && lyricLines.length && lyricMeshes.length) {
-    const t = playerStore.currentTime
+  const showLyrics = props.controllable && props.showLyrics
+  lyricGroup.visible = showLyrics
+  if (showLyrics && lyricLines.length && lyricMeshes.length) {
+    // 与歌词舞台相同：用 audio 元素的实时时间，避免 timeupdate 4Hz 带来的滞后
+    const audioEl = playerStore.getAudioElement()
+    const t =
+      audioEl && Number.isFinite(audioEl.currentTime)
+        ? audioEl.currentTime
+        : playerStore.currentTime
     if (t !== cachedCurrentTime) {
       cachedCurrentTime = t
       // 二分查找最后一个 time <= t 的行

@@ -75,7 +75,7 @@ const closeApp = async (): Promise<void> => {
   }
 }
 
-// 启动时若本地保留过登录资料，校验隐藏桥接窗口中的 Cookie 是否仍有效
+// 启动时若本地保留过登录资料，校验 Rust 侧保存的登录 Cookie 是否仍有效
 onMounted(async () => {
   if (!userStore.isLoggedIn) return
   try {

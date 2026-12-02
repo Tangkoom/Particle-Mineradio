@@ -15,7 +15,7 @@ Particle-Mineradio 是一款 Windows 桌面沉浸式音乐播放器，结合天�
 - 歌词舞台：歌词同步滚动、沉浸式样式与播放态联动。
 - 沉浸式视觉：Three.js 粒子线条、音乐可视化、天气、视频四类背景主题。
 - 桌面能力：无边框窗口控制、系统集成、系统托盘（最小化到托盘 / 退出应用）。
-- 网易云桥接：通过隐藏 WebView2 窗口在同源上下文发起网易云接口请求，Cookie 由 WebView2 跨窗口共享与持久化（含 HttpOnly 的 `MUSIC_U`）。
+- 网易云接口：Rust 侧按 PC 客户端 eapi 协议（AES-128-ECB + MD5 摘要）直连 `interface.music.163.com`，不再依赖隐藏 WebView2 桥接窗口；设备指纹与 `MUSIC_U` 登录态持久化在应用数据目录。
 
 ## 技术栈
 
@@ -86,7 +86,6 @@ Particle-Mineradio/
 ├─ src/
 │  ├─ main.ts              # Vue 桌面应用入口
 │  ├─ App.vue
-│  ├─ api/                 # 接口封装
 │  ├─ assets/              # 字体、视频等资源
 │  │  ├─ font/
 │  │  └─ video/
@@ -109,6 +108,7 @@ Particle-Mineradio/
 │  ├─ icons/               # 应用图标资源
 │  └─ src/
 │     ├─ main.rs           # Tauri 桌面应用入口
+│     ├─ netease.rs        # 网易云 eapi 代理（加密、设备指纹、登录态）
 │     └─ lib.rs            # Rust 命令、托盘、插件注册
 └─ README.md
 ```
@@ -117,7 +117,7 @@ Particle-Mineradio/
 
 - Vue 负责界面状态和用户操作。
 - Tauri / Rust 负责窗口、系统能力、系统托盘与进程退出。
-- 网易云接口通过隐藏桥接窗口在同源上下文请求，Cookie 由 WebView2 跨窗口共享与持久化。
+- 网易云接口由 Rust 侧通过 eapi 加密通道直连（`src-tauri/src/netease.rs`），登录 Cookie 与设备指纹持久化在应用数据目录；QQ 音乐仍使用隐藏桥接窗口。
 - 用户 Cookie、Token、日志和本地隐私数据不得进入仓库。
 
 ## 第三方音乐平台说明

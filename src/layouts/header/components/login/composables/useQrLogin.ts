@@ -5,7 +5,7 @@
  *   1. beginQrLogin() 拿 unikey + 二维码内容
  *   2. createQrDataUrl() 把内容画成二维码图片（不依赖任何外链）
  *   3. 每 2 秒轮询，等 803（授权成功）；800 表示过期，自动换一张
- * 全程不需要弹出网页，cookie 落在隐藏的桥接窗口里。
+ * 全程不需要弹出网页，Cookie 由 Rust 侧接收并持久化。
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'

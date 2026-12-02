@@ -13,9 +13,10 @@ import type {
 /**
  * QQ 音乐登录 / 接口桥接
  *
- * 和网易云一样，登录窗口与隐藏桥接窗口都停留在 y.qq.com 同源页面；
+ * 登录窗口与隐藏桥接窗口都停留在 y.qq.com 同源页面；
  * Cookie 由 WebView2 自动携带，页面内 fetch 后通过 Tauri 事件把 JSON 回传主窗口。
  * 这样既不读取 HttpOnly Cookie，也不需要经过 Rust 侧代理。
+ * （网易云已改为 Rust 侧 eapi 直连，不再需要桥接窗口。）
  */
 
 const ORIGIN = 'https://y.qq.com'

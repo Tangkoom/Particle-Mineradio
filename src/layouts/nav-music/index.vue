@@ -11,14 +11,14 @@
       <div class="text-[10px] text-[var(--ui-fg-dim)] mt-1">
         {{ t('queue.hint') }}
       </div>
-      <div class="flex items-center gap-2 mt-2">
+      <div class="flex items-center gap-1.5 mt-2">
         <div
           v-for="item in tabList"
           :key="item.value"
           :class="{
             active: currentActive === item.value
           }"
-          class="text-center p-[4px_10px] rounded-4xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] text-[var(--ui-fg-muted)] cursor-pointer text-[11px]"
+          class="flex-1 min-w-0 text-center whitespace-nowrap p-[4px_5px] rounded-4xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] text-[var(--ui-fg-muted)] cursor-pointer text-[10px]"
           @click="activeClick(item.value)"
         >
           {{ t(item.name) }}
@@ -38,6 +38,11 @@
         @open-music-list="onOpenMusicList"
         @at-bottom="(v) => (isAtBottom = v)"
       />
+      <RankList
+        v-else-if="currentActive === 4"
+        @open-music-list="onOpenMusicList"
+        @at-bottom="(v) => (isAtBottom = v)"
+      />
       <div
         class="absolute bottom-0 z-10 w-full h-6 bg-linear-to-b from-transparent to-[var(--ui-panel)] transition-opacity duration-200 pointer-events-none"
         :class="{ 'opacity-0': isAtBottom }"
@@ -48,6 +53,7 @@
 
 <script setup lang="ts">
 import MyPlaylist from './components/my-playlist.vue'
+import RankList from './components/rank-list.vue'
 import MusicList from './components/music-list.vue'
 import { type NeteasePlaylist, type NeteaseSong } from '@src/utils/netease'
 import { usePlayerStore } from '@src/stores/player'
@@ -61,7 +67,8 @@ const currentActive = ref<number>(1)
 const tabList = ref<Record<string, any>[]>([
   { name: 'queue.tabQueue', value: 1 },
   { name: 'queue.tabMine', value: 2 },
-  { name: 'queue.tabPodcast', value: 3 }
+  { name: 'queue.tabPodcast', value: 3 },
+  { name: 'queue.tabRank', value: 4 }
 ])
 
 const selectedPlaylist = ref<NeteasePlaylist | null>(null)

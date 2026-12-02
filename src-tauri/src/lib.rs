@@ -66,7 +66,6 @@ pub fn run() {
             netease::netease_qr_begin,
             netease::netease_qr_check,
             netease::netease_account,
-            netease::netease_session,
             netease::netease_logout,
             eval_in_window,
             media::pick_media_file,

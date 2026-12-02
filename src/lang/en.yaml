@@ -53,9 +53,9 @@ home:
   sectionForYou: 'FOR YOU'
   forYouTitle: 'Try another one you may like'
   forYouDesc: 'From daily mixes, playlists and local music'
-  sectionDiscover: 'DISCOVER'
-  discoverTitle: 'Trending tracks and your taste'
-  discoverDesc: 'Open the daily mix for algorithm picks'
+  sectionRanking: 'RANKING'
+  rankingTitle: 'Official charts'
+  rankingDesc: 'Soaring, hot and new song charts — tap to browse'
   sectionPlatform: 'PLATFORM PICKS'
   myPlaylistDesc: 'Open the playlists, tap a cover to play it all'
   continueTitle: 'Start listening'
@@ -75,18 +75,56 @@ home:
   quote7: 'Take it slow — everyone crosses mountains to find love'
   quote8: 'Life does not shortchange anyone who keeps climbing'
 
+# ── 歌词 ──
+lyrics:
+  empty: 'Instrumental'
+  hint: 'Scroll or drag to browse · Click a line to seek · ESC to exit'
+  mode3d: '3D lyrics'
+
+# ── 收藏 ──
+favorite:
+  like: 'Like'
+  unlike: 'Unlike'
+  addToPlaylist: 'Add to playlist'
+  loginRequired: 'Sign in to NetEase Music first'
+  likeSuccess: 'Added to Liked Songs'
+  unlikeSuccess: 'Removed from Liked Songs'
+  addedTo: 'Added to "{name}"'
+  noPlaylists: 'No playlists'
+  failed: 'Action failed'
+
 # ── 搜索 ──
 search:
   placeholder: 'Search lyrics, artists or albums'
 
 # ── 队列与歌单 ──
 queue:
-  tabMine: 'My playlists'
+  tabMine: 'My lists'
   empty: 'No playable songs in this playlist'
   title: 'Playlists / Queue'
   hint: 'QUEUE · Click elsewhere to hide'
-  tabQueue: 'Current queue'
-  tabPodcast: 'My podcasts'
+  tabQueue: 'Queue'
+  tabPodcast: 'Podcasts'
+  tabRank: 'Charts'
+
+# ── 新建歌单 ──
+playlist:
+  create: 'New playlist'
+  createHint: 'Create a new playlist'
+  createTitle: 'New playlist'
+  namePlaceholder: 'Name your playlist'
+  privacyPublic: 'Public'
+  privacyPrivate: 'Private'
+  cancel: 'Cancel'
+  confirm: 'Create'
+  creating: 'Creating…'
+  emptyName: 'Please enter a playlist name'
+  createFailed: 'Failed to create playlist'
+
+# ── 排行榜（官方榜） ──
+rank:
+  empty: 'No charts available'
+  failed: 'Failed to load charts'
 
 # ── 账号与扫码登录 ──
 login:

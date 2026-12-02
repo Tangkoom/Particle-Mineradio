@@ -1,7 +1,11 @@
 <template>
   <div class="w-full h-full pointer-events-none">
     <Lines v-if="current === 0" :controllable="props.controllable" />
-    <MusicLine v-else-if="current === 1" :controllable="props.controllable" />
+    <MusicLine
+      v-else-if="current === 1"
+      :controllable="props.controllable"
+      :show-lyrics="!props.lyricsOverlay"
+    />
     <Weather v-else-if="current === 2" :controllable="props.controllable" />
     <Video v-else-if="current === 3" />
     <SkullHead v-else-if="current === 4" :controllable="props.controllable" />
@@ -20,6 +24,16 @@ import SkullHead from './components/skull-head/index.vue'
 import CustomBg from './components/custom-bg.vue'
 import { useUserStore } from '@src/stores/user'
 import { setMeasuredTone } from '@src/utils/ui-tone'
+
+const props = withDefaults(
+  defineProps<{
+    /** 是否允许鼠标控制 canvas（沉浸模式下才开启） */
+    controllable?: boolean
+    /** 3D 歌词舞台开启时，music-line 不再重复渲染自己的歌词 */
+    lyricsOverlay?: boolean
+  }>(),
+  { controllable: false, lyricsOverlay: false }
+)
 
 const useStore = useUserStore()
 
@@ -49,14 +63,6 @@ watchEffect(() => {
 })
 
 onBeforeUnmount(() => setMeasuredTone(null))
-
-const props = withDefaults(
-  defineProps<{
-    /** 是否允许鼠标控制 canvas（沉浸模式下才开启） */
-    controllable?: boolean
-  }>(),
-  { controllable: false }
-)
 </script>
 
 <style scoped lang="scss"></style>

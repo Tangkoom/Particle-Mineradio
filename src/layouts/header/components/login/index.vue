@@ -385,10 +385,10 @@ const connectProvider = async (provider: MusicProvider): Promise<void> => {
 
 /* ============================== 扫码登录 ==============================
  * 网易云的二维码登录完全可以在右侧面板里完成：
- *   1. 通过隐藏桥接窗口 POST /api/login/qrcode/unikey 拿 key
+ *   1. 由 Rust 侧走 eapi 通道 POST /api/login/qrcode/unikey 拿 key
  *   2. 把 `https://music.163.com/login?codekey=<key>` 编码成本地二维码
  *   3. 每 2 秒轮询 /api/login/qrcode/client/login 等 803（授权成功）
- *   4. Cookie 落在桥接窗口里，随后 fetchProfile 拿资料
+ *   4. Cookie 由 Rust 侧接收并持久化，随后 fetchProfile 拿资料
  * 全程不需要弹出网易云网页。QQ 音乐的扫码握手依赖 ptlogin 的 cookie 链，仍走窗口。
  */
 const { qrPhase, qrImage, qrError, qrHint, stopQrLogin, runQrLogin } =

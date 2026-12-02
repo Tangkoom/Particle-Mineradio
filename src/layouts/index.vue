@@ -3,7 +3,18 @@
     class="h-full w-full flex flex-col relative"
     @click.stop="isNavTransition = false"
   >
-    <ThreeBg class="absolute inset-0" :controllable="isImmersion" />
+    <ThreeBg
+      class="absolute inset-0"
+      :controllable="isImmersion"
+      :lyrics-overlay="isLyricsStage"
+    />
+    <!-- 歌词舞台：叠在当前背景场景之上，按主题定制位置 / 颜色 / 粒子 -->
+    <LyricsStage
+      v-if="isLyricsStage"
+      class="absolute inset-0"
+      :theme="userStore.settings.theme"
+      :controllable="isImmersion"
+    />
     <NavHeader
       class="transform transition-all duration-300"
       :class="{
@@ -192,21 +203,21 @@
               <div class="w-full flex items-center mt-4">
                 <div
                   class="w-[55%] commonly-used rounded-2xl p-[12px_20px] flex items-center justify-between cursor-pointer"
-                  @click.stop="void onClickDaily"
+                  @click.stop="onOpenRankings"
                 >
                   <div
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
                     <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
-                      {{ t('home.sectionDiscover') }}
+                      {{ t('home.sectionRanking') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
-                      {{ t('home.discoverTitle') }}
+                      {{ t('home.rankingTitle') }}
                     </div>
                     <div
                       class="text-[var(--ui-fg-dim)] text-[10px] truncate"
                     >
-                      {{ t('home.discoverDesc') }}
+                      {{ t('home.rankingDesc') }}
                     </div>
                   </div>
                   <div class="flex items-center">
@@ -276,8 +287,10 @@
         :class="{
           'translate-y-full opacity-0': isImmersion
         }"
+        :lyrics-active="isLyricsStage"
         @openImmersion="openImmersion"
         @openMusicList="openMusicList"
+        @openLyrics="onLyricsToggle"
       />
     </div>
   </div>
@@ -288,6 +301,7 @@ import NavHeader from './header/index.vue'
 import BottomBar from './bottom-bar/index.vue'
 import NavMusic from './nav-music/index.vue'
 import ThreeBg from './three-bg/index.vue'
+import LyricsStage from './three-bg/components/lyrics/index.vue'
 import { Minus, ChevronRight, AudioLines, ChartNoAxesColumn, Music } from '@lucide/vue'
 import { commonlyUsedItem } from './util'
 import dayjs from 'dayjs'
@@ -315,6 +329,8 @@ const playerStore = usePlayerStore()
 
 const isNavTransition = ref<boolean>(false)
 const isImmersion = ref<boolean>(false)
+/** 「词」按钮：临时把背景切到歌词舞台，不改动设置里的主题 */
+const isLyricsStage = ref<boolean>(false)
 
 const currentData = ref<Record<string, any>>({
   date: '',
@@ -380,6 +396,14 @@ const updateCurrentTime = (): void => {
 
 const openImmersion = (): void => {
   isImmersion.value = !isImmersion.value
+  // 退出沉浸时一并收起歌词舞台，避免歌词盖在普通界面的卡片后面
+  if (!isImmersion.value) isLyricsStage.value = false
+}
+
+/** 「词」按钮：进入沉浸式 3D 歌词舞台（叠在当前背景场景上） */
+const onLyricsToggle = (active: boolean): void => {
+  isLyricsStage.value = active
+  isImmersion.value = active
 }
 
 /** 刷新今日聆听数据（本地真实播放计时） */
@@ -448,6 +472,12 @@ const onOpenCurrentQueue = (): void => {
   navMusicRef.value!.currentActive = 1
 }
 
+/** 打开「排行榜」侧栏并直接选中排行榜 tab */
+const onOpenRankings = (): void => {
+  isNavTransition.value = true
+  navMusicRef.value!.currentActive = 4
+}
+
 /** 点击 NEXT UP 卡片：播放下一首 */
 const onPlayNext = (): void => {
   if (!playerStore.queue.length) return
@@ -463,6 +493,7 @@ const openMusicList = (): void => {
 const onKeydown = (e: KeyboardEvent): void => {
   if (e.key !== 'Escape' || !isImmersion.value) return
   isImmersion.value = false
+  isLyricsStage.value = false
 }
 
 onMounted(() => {

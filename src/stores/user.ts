@@ -42,7 +42,11 @@ export const useUserStore = defineStore('user', {
       customBgTone: 'auto' as CustomBgTone,
       /** 整体界面配色：dark 纯黑 / light 纯白 / auto 跟随背景 */
       appearance: 'dark' as Appearance
-    }
+    },
+    /** 歌单数据版本号：收藏/取消收藏后自增，列表据此刷新 */
+    playlistVersion: 0 as number,
+    /** 最近一次发生歌曲变化的歌单 ID，避免无关歌单跟着刷新 */
+    playlistChangedId: 0 as number
   }),
   getters: {
     profile: (state): NeteaseProfile | null =>
@@ -72,6 +76,25 @@ export const useUserStore = defineStore('user', {
       const account = this.accounts[target]
       if (!account) return
       account.playlists = playlists
+    },
+    /**
+     * 歌单内歌曲发生变化（收藏 / 取消收藏）：
+     * 记录变更的歌单并自增版本号，正在查看该歌单的列表会重新拉取。
+     */
+    markPlaylistChanged(playlistId: number): void {
+      this.playlistChangedId = playlistId
+      this.playlistVersion++
+    },
+    /**
+     * 收藏 / 取消收藏后同步歌单歌曲数：
+     * 先本地 ±1 让「我的歌单」立即变化，调用方随后再拉一次服务端数据校正。
+     */
+    updatePlaylistTrackCount(playlistId: number, delta: number): void {
+      const account = this.accounts[this.activeProvider]
+      const target = account?.playlists.find((item) => item.id === playlistId)
+      if (target) {
+        target.trackCount = Math.max(0, (target.trackCount ?? 0) + delta)
+      }
     },
     clearProfile(provider?: MusicProvider): void {
       const target = provider ?? this.activeProvider

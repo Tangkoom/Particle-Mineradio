@@ -1,9 +1,10 @@
 // 网易云音乐接口适配层
 //
-// 数据来源：PC 客户端明文接口（见《网易云音乐 PC 客户端 API 逆向分析文档》）。
-// 请求统一交给 Rust 侧（`src-tauri/src/netease.rs`）转发：
-//   - 绕开浏览器 CORS，不需要隐藏 webview 桥接窗口；
-//   - `MUSIC_U` 登录态由 Rust 持久化，重启应用后依然有效。
+// 数据来源：PC 客户端 eapi 接口（见《网易云音乐 PC 客户端 API 逆向分析文档》）。
+// 前端只描述业务参数，请求统一交给 Rust 侧（`src-tauri/src/netease.rs`）：
+//   - eapi 加密通道直连 `interface.music.163.com`，不需要 WebView2 桥接窗口；
+//   - 设备指纹（deviceId / clientSign）与 `MUSIC_U` 登录态都由 Rust 持久化，
+//     重启应用后依然有效。
 
 import { invoke } from '@tauri-apps/api/core'
 
@@ -47,6 +48,14 @@ export interface NeteasePlaylist {
   playCount: number
   /** QQ 音乐歌单目录号（“我喜欢”为 201） */
   dirid?: number
+  /** 网易云特殊歌单类型：5 = 我喜欢的音乐（红心歌单） */
+  specialType?: number
+}
+
+/** 官方榜单：在歌单信息之外带上更新频率 */
+export interface NeteaseToplist extends NeteasePlaylist {
+  /** 更新频率，如「每天更新」「每周四更新」 */
+  updateFrequency?: string
 }
 
 /** 网易云音质等级：对应 v1 接口的 level 参数 */
@@ -84,11 +93,6 @@ async function api<T = any>(
   data: Record<string, unknown> = {}
 ): Promise<T> {
   return invoke<T>('netease_request', { path, data })
-}
-
-/** 兼容旧调用点：现在没有桥接窗口，直接视为就绪 */
-export async function ensureBridge(): Promise<void> {
-  /* Rust 侧直连接口，无需预热的隐藏窗口 */
 }
 
 /** 把接口返回的一首歌标准化成项目内的歌曲结构 */
@@ -331,8 +335,123 @@ export async function getUserPlaylists(
     name: p.name ?? '未知歌单',
     coverImgUrl: toHttps(p.coverImgUrl ?? ''),
     trackCount: p.trackCount ?? 0,
-    playCount: p.playCount ?? 0
+    playCount: p.playCount ?? 0,
+    specialType: p.specialType ?? 0
   }))
+}
+
+/** 把榜单接口返回的条目标准化成项目内的榜单结构 */
+function normalizeToplist(raw: any): NeteaseToplist {
+  return {
+    provider: 'netease',
+    id: Number(raw?.id ?? 0),
+    name: raw?.name ?? '未知榜单',
+    coverImgUrl: toHttps(raw?.coverImgUrl ?? raw?.coverUrl ?? ''),
+    trackCount: Number(raw?.trackCount ?? 0),
+    playCount: Number(raw?.playCount ?? 0),
+    updateFrequency: raw?.updateFrequency ?? ''
+  }
+}
+
+/**
+ * 获取官方榜（PC 客户端排行榜页「官方榜」分组的歌单）。
+ *
+ * 数据源是 `/api/toplist/detail/v2`：返回 7 个分组，其中 `OFFICIAL` 就是官方榜，
+ * 这里只取可播放的歌单（飙升榜 / 新歌榜 / 热歌榜 / 原创榜）；
+ * 畅销榜、全民热推榜、有声书榜是 H5 页面，没有歌单 ID，不进入列表。
+ * v2 结构异常时退回旧接口，取前四个官方榜。
+ */
+export async function getOfficialToplists(): Promise<NeteaseToplist[]> {
+  const data: any = await api('/api/toplist/detail/v2')
+  const groups: any[] = Array.isArray(data?.data) ? data.data : []
+  const official = groups.find((group) => group?.categoryCode === 'OFFICIAL')
+  const list: any[] = Array.isArray(official?.list) ? official.list : []
+
+  const charts = list
+    .filter(
+      (item) =>
+        item?.targetType === 'PLAYLIST' && Number(item?.id ?? 0) > 0
+    )
+    .map(normalizeToplist)
+
+  if (charts.length) return charts
+
+  const legacy: any = await api('/api/toplist/detail')
+  const legacyList: any[] = Array.isArray(legacy?.list) ? legacy.list : []
+  return legacyList
+    .slice(0, 4)
+    .map(normalizeToplist)
+    .filter((item) => item.id > 0)
+}
+
+/** 收藏 / 取消收藏歌曲（红心） */
+export async function setSongLiked(
+  songId: number,
+  liked: boolean,
+  uid?: number
+): Promise<void> {
+  const data: any = await api('/api/song/like', {
+    trackId: songId,
+    like: liked ? 'true' : 'false',
+    ...(uid ? { userid: uid } : {})
+  })
+  if (data?.code === 301) {
+    throw new Error('登录状态已失效，请重新登录')
+  }
+  if (data?.code !== 200) {
+    throw new Error(data?.message || data?.msg || '收藏失败')
+  }
+}
+
+/** 拉取「我喜欢的音乐」全部歌曲 ID（用于初始化红心状态） */
+export async function getLikedSongIds(uid: number): Promise<number[]> {
+  const data: any = await api('/api/song/like/get', { uid })
+  if (data?.code !== 200) {
+    throw new Error(data?.message || data?.msg || '获取收藏列表失败')
+  }
+  const ids: any[] = data?.ids ?? data?.data?.ids ?? []
+  return ids
+    .map((id: any) => Number(id))
+    .filter((id: number) => Number.isFinite(id) && id > 0)
+}
+
+/** 收藏歌曲到指定歌单（op=add） */
+export async function addSongToPlaylist(
+  playlistId: number,
+  songId: number
+): Promise<void> {
+  const data: any = await api('/api/playlist/manipulate/tracks', {
+    op: 'add',
+    pid: playlistId,
+    trackIds: JSON.stringify([songId]),
+    imme: 'true'
+  })
+  if (data?.code === 301) {
+    throw new Error('登录状态已失效，请重新登录')
+  }
+  if (data?.code !== 200) {
+    throw new Error(data?.message || data?.msg || '收藏到歌单失败')
+  }
+}
+
+/** 创建歌单：privacy 0 公开 / 10 私密；返回新歌单 ID */
+export async function createPlaylist(
+  name: string,
+  privacy: 0 | 10 = 0
+): Promise<number | null> {
+  const data: any = await api('/api/playlist/create', {
+    name,
+    privacy: String(privacy),
+    type: 'NORMAL'
+  })
+  if (data?.code === 301) {
+    throw new Error('登录状态已失效，请重新登录')
+  }
+  if (data?.code !== 200) {
+    throw new Error(data?.message || data?.msg || '创建歌单失败')
+  }
+  const id = Number(data?.id ?? data?.playlist?.id ?? 0)
+  return id > 0 ? id : null
 }
 
 /** 获取歌单内全部歌曲 ID（优先 trackIds，兼容 tracks） */

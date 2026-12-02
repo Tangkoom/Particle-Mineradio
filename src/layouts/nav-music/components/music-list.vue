@@ -84,6 +84,7 @@
 <script setup lang="ts">
 import { LoaderCircle } from '@lucide/vue'
 import { usePlayerStore, formatPlayTime } from '@src/stores/player'
+import { useUserStore } from '@src/stores/user'
 import type {
   NeteasePlaylist,
   NeteaseSong
@@ -116,6 +117,7 @@ const badgeClass = (song: NeteaseSong): string => {
 }
 
 const playerStore = usePlayerStore()
+const userStore = useUserStore()
 
 /** 歌单分支自己拉的曲目；queue 分支直接用父组件传进来的 songs */
 const loadedSongs = ref<NeteaseSong[]>([])
@@ -243,6 +245,16 @@ watch(
   () => void loadSongs()
 )
 
+// 收藏 / 取消收藏后：只有正在查看的歌单发生变化时才重新拉取
+watch(
+  () => userStore.playlistVersion,
+  () => {
+    if (props.playlist && props.playlist.id === userStore.playlistChangedId) {
+      void loadSongs()
+    }
+  }
+)
+
 onBeforeUnmount(() => {
   if (rafId !== null) cancelAnimationFrame(rafId)
 })
@@ -253,7 +265,7 @@ defineExpose({ scrollRef })
 <style scoped lang="scss">
 .item {
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ui-hover);
   }
 }
 </style>

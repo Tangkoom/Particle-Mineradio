@@ -1,9 +1,9 @@
 import { useUserStore } from '@src/stores/user'
 import {
-  ensureBridge,
   fetchProfile,
   getDailySongs,
   getLyric,
+  getOfficialToplists,
   getPlaylistSongs,
   getRecentSongs,
   getSongUrl,
@@ -16,7 +16,8 @@ import {
   type NeteasePlaylist,
   type NeteaseProfile,
   type NeteaseQuality,
-  type NeteaseSong
+  type NeteaseSong,
+  type NeteaseToplist
 } from './netease'
 import { mergeRecentPlayed } from './recent'
 import {
@@ -39,11 +40,10 @@ export function activeProvider(): MusicProvider {
   return useUserStore().activeProvider
 }
 
+/** 切换到某个来源前做必要的准备：网易云由 Rust 直连，QQ 音乐仍需隐藏桥接窗口 */
 export async function ensureActiveBridge(): Promise<void> {
   if (activeProvider() === 'qq') {
     await ensureQQBridge()
-  } else {
-    await ensureBridge()
   }
 }
 
@@ -97,6 +97,12 @@ export function getActivePlaylistSongs(
 ): Promise<NeteaseSong[]> {
   if (playlist.provider === 'qq') return getQQPlaylistSongs(playlist)
   return getPlaylistSongs(playlist.id)
+}
+
+/** 排行榜：官方榜（QQ 音乐暂未接入，返回空列表） */
+export function getActiveToplists(): Promise<NeteaseToplist[]> {
+  if (activeProvider() === 'qq') return Promise.resolve([])
+  return getOfficialToplists()
 }
 
 export function getActiveDailySongs(): Promise<NeteaseSong[]> {

@@ -53,9 +53,9 @@ home:
   sectionForYou: 'FOR YOU · 为你挑选'
   forYouTitle: '换一首，也许正和心意'
   forYouDesc: '从每日推荐、歌单与本地音乐中挑选'
-  sectionDiscover: 'DISCOVER · 音乐发现'
-  discoverTitle: '平台热歌与个人偏好'
-  discoverDesc: '点击进入每日推荐，播放算法为你挑选的歌曲'
+  sectionRanking: 'RANKING · 排行榜'
+  rankingTitle: '官方排行榜'
+  rankingDesc: '飙升榜、热歌榜、新歌榜，点击查看官方榜单'
   sectionPlatform: 'PLATFORM PICKS · 平台推荐'
   myPlaylistDesc: '打开歌单列表，点击封面直接整单播放'
   continueTitle: '开始听歌'
@@ -75,6 +75,24 @@ home:
   quote7: '慢慢来，谁不是翻山越岭去相爱'
   quote8: '生活不会亏待每一个努力向上的人'
 
+# ── 歌词 ──
+lyrics:
+  empty: '纯音乐，请欣赏'
+  hint: '滚轮 / 拖动滚动歌词 · 点击歌词跳转 · ESC 退出'
+  mode3d: '3D 歌词'
+
+# ── 收藏 ──
+favorite:
+  like: '收藏'
+  unlike: '取消收藏'
+  addToPlaylist: '收藏到歌单'
+  loginRequired: '请先登录网易云账号'
+  likeSuccess: '已收藏到「我喜欢的音乐」'
+  unlikeSuccess: '已取消收藏'
+  addedTo: '已收藏到「{name}」'
+  noPlaylists: '暂无歌单'
+  failed: '操作失败'
+
 # ── 搜索 ──
 search:
   placeholder: '请输入要搜索的歌词、歌手、专辑'
@@ -87,6 +105,26 @@ queue:
   hint: 'QUEUE · 鼠标点击其他地方自动隐藏'
   tabQueue: '当前队列'
   tabPodcast: '我的播客'
+  tabRank: '排行榜'
+
+# ── 新建歌单 ──
+playlist:
+  create: '新建歌单'
+  createHint: '创建一个新的歌单'
+  createTitle: '新建歌单'
+  namePlaceholder: '给歌单起个名字'
+  privacyPublic: '公开'
+  privacyPrivate: '私密'
+  cancel: '取消'
+  confirm: '创建'
+  creating: '创建中…'
+  emptyName: '请输入歌单名称'
+  createFailed: '创建歌单失败'
+
+# ── 排行榜（官方榜） ──
+rank:
+  empty: '暂无排行榜数据'
+  failed: '获取排行榜失败'
 
 # ── 账号与扫码登录 ──
 login:
