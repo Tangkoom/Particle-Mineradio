@@ -132,13 +132,31 @@ function normalizeProfile(data: any): NeteaseProfile | null {
   }
 }
 
-/** 二维码登录：生成扫码 key */
-export async function getQrCodeKey(): Promise<string> {
+/** 二维码登录接口返回的扫码 payload */
+interface QrCodeLogin {
+  unikey: string
+  url: string
+}
+
+/** legacy 扫码页：仅在后端没给出 qrcodeUrl 时兜底（新版风控已不认） */
+function legacyQrCodeUrl(unikey: string): string {
+  return `https://music.163.com/login?codekey=${encodeURIComponent(unikey)}`
+}
+
+/** 二维码登录第一步：拿 key 和真正要编码进二维码的地址 */
+export async function getQrCodeKey(): Promise<QrCodeLogin> {
   const data: any = await invoke('netease_qr_begin')
   if (data?.code !== 200 || !data?.unikey) {
     throw new Error(data?.message || data?.msg || '获取二维码 key 失败')
   }
-  return data.unikey as string
+  const unikey = data.unikey as string
+  // 官方 3.x 的二维码指向 st 平台授权页，chainId 里绑定了本机 deviceId；
+  // 旧的 music.163.com/login?codekey= 已经不被新版风控认可。
+  const url =
+    typeof data.qrcodeUrl === 'string' && data.qrcodeUrl.startsWith('https://')
+      ? (data.qrcodeUrl as string)
+      : legacyQrCodeUrl(unikey)
+  return { unikey, url }
 }
 
 /** 二维码扫码状态码 */
@@ -154,8 +172,18 @@ export interface QrCodeStatus {
  * - 800 已过期 / 801 等待扫码 / 802 待确认 / 803 授权成功（已登录）
  * 授权成功后 Cookie 由 Rust 侧保存，可直接调用 fetchProfile 取资料。
  */
-export async function getQrCodeStatus(unikey: string): Promise<QrCodeStatus> {
-  const data: any = await invoke('netease_qr_check', { key: unikey })
+export async function getQrCodeStatus(
+  unikey: string,
+  secureCaptcha?: string
+): Promise<QrCodeStatus> {
+  const data: any = await invoke('netease_qr_check', {
+    key: unikey,
+    secureCaptcha: secureCaptcha ?? ''
+  })
+  // 开发期诊断：把服务端原始回执打出来，便于定位「设备环境不稳定」这类风控拒绝
+  if (import.meta.env.DEV) {
+    console.info('[netease] qr check', data)
+  }
   return {
     code: (data?.code ?? 0) as QrCodeState,
     message: data?.message ?? data?.msg ?? ''
@@ -173,13 +201,12 @@ export function buildQrCodeImageUrl(unikey: string): string {
   return `https://music.163.com/login?codekey=${encodeURIComponent(unikey)}`
 }
 
-/** 扫码登录：拿到 key 和要编码进二维码的地址 */
+/** 扫码登录：拿到 key 和要编码进二维码的地址（地址由 Rust 侧按官方规则生成） */
 export async function beginQrLogin(): Promise<{
   unikey: string
   url: string
 }> {
-  const unikey = await getQrCodeKey()
-  return { unikey, url: buildQrCodeImageUrl(unikey) }
+  return getQrCodeKey()
 }
 
 export interface QrWaitOptions {
@@ -207,7 +234,7 @@ export async function waitForQrLogin(
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     if (signal?.aborted) throw new Error('已取消扫码登录')
-    const { code } = await getQrCodeStatus(unikey)
+    const { code, message } = await getQrCodeStatus(unikey)
     if (code === 803) {
       const profile = await fetchProfile()
       if (profile) return profile
@@ -216,7 +243,9 @@ export async function waitForQrLogin(
     if (code === 802) onState?.('scanned')
     // 800 过期 / 8821 需要重新取码（旧客户端协议会被服务端这样拒绝）→ 让调用方换新码
     else if (code === 800 || code === 8821) return null
-    else onState?.('waiting')
+    else if (code === 801) onState?.('waiting')
+    // 其它错误码（如风控 3009 / 400）直接上抛，避免一直被当成「等待扫码」
+    else throw new Error(message || `扫码登录失败（${code}）`)
     await sleep(intervalMs)
   }
   throw new Error('登录超时，请重试')

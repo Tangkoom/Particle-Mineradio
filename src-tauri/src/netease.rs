@@ -14,6 +14,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::hash::{BuildHasher, Hasher};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -25,6 +26,17 @@ use md5::{Digest, Md5};
 use reqwest::Client;
 use serde_json::{json, Value};
 use tauri::{Manager, State};
+
+#[cfg(windows)]
+use windows::{
+    core::PCWSTR,
+    Win32::{
+        Foundation::ERROR_SUCCESS,
+        System::Registry::{
+            RegGetValueW, HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ,
+        },
+    },
+};
 
 /// 明文接口（文档 §5 的兜底通道）
 const API_ORIGIN: &str = "https://music.163.com";
@@ -38,8 +50,15 @@ const EAPI_SEP: &str = "-36cd479b6b5-";
 const APP_VER: &str = "3.1.44.205670";
 const OS_VER: &str = "10.0.19045";
 
-const UA: &str =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+/// 官方桌面客户端原生请求的 UA（cloudmusic.dll 里 `winhttp_request.cpp` 旁边的常量，
+/// 与 CEF 版本 Chrome/91.0.4472.164 对应）。之前用的是裸 Chrome/120，缺了
+/// `NeteaseMusicDesktop/` 这一截，属于「UA 与 os=pc 声明不一致」的风控扣分项。
+/// 需要对照实验时可用 `PARTICLE_UA` 覆盖。
+const UA_OFFICIAL: &str = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/3.1.44.205670";
+
+fn user_agent() -> String {
+    std::env::var("PARTICLE_UA").unwrap_or_else(|_| UA_OFFICIAL.to_string())
+}
 
 /// 设备指纹：eapi 服务端会用它校验登录来源是否稳定
 #[derive(serde::Serialize, serde::Deserialize, Clone)]
@@ -52,15 +71,26 @@ struct Device {
 
 impl Device {
     fn load_or_create(path: &PathBuf) -> Self {
-        if let Ok(text) = fs::read_to_string(path) {
-            if let Ok(device) = serde_json::from_str::<Device>(&text) {
-                return device;
+        // `PARTICLE_DEVICE_RESET=1`：丢弃本地设备身份重新生成。
+        // 设备号是风控的主键，如果同一台机器上反复出现「设备环境不稳定」，
+        // 换一个新身份是最直接的排除手段（服务端没有历史记录，无法沿用旧的判定）。
+        let reset = std::env::var("PARTICLE_DEVICE_RESET")
+            .map(|value| !matches!(value.as_str(), "0" | "" | "false"))
+            .unwrap_or(false);
+        if !reset {
+            if let Ok(text) = fs::read_to_string(path) {
+                if let Ok(device) = serde_json::from_str::<Device>(&text) {
+                    return device;
+                }
             }
         }
-        // 首次运行：生成一组稳定的随机指纹并落盘
+        // 首次运行：deviceId 随机（官方也是随机 hex），clientSign 用本机真实指纹。
+        // 官方 `os_win32.getADDeviceID()` 取的是 Windows 广告 ID；拿不到时退回
+        // MachineGuid。纯随机 UUID 虽然能过请求，但风控侧「设备」维度前后不一致，
+        // 长时间使用后更容易被判「设备不稳定」。
         let device = Device {
             device_id: random_hex_upper(),
-            client_sign: random_uuid_upper(),
+            client_sign: machine_client_sign(),
         };
         if let Ok(text) = serde_json::to_string(&device) {
             let _ = fs::write(path, text);
@@ -69,18 +99,50 @@ impl Device {
     }
 }
 
-fn random_hex_upper() -> String {
-    let mut seed = [0u8; 16];
+/// 系统级随机字节：优先 BCryptGenRandom（和官方同源的 CSPRNG），
+/// 失败时退回「RandomState（OS 熵播种）+ 时间 + pid + 栈地址」的混合，
+/// 保证不会像早期实现那样出现 `...03010000` 这种尾随零的固定形态。
+fn random_bytes(len: usize) -> Vec<u8> {
+    let mut buf = vec![0u8; len];
+    #[cfg(windows)]
+    {
+        use windows::Win32::Security::Cryptography::{
+            BCryptGenRandom, BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+        };
+        if status_ok(unsafe { BCryptGenRandom(None, &mut buf, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }) {
+            return buf;
+        }
+    }
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or_default();
-    let bytes = nanos.to_le_bytes();
     let pid = std::process::id() as u128;
-    for (index, slot) in seed.iter_mut().enumerate() {
-        *slot = bytes[index % bytes.len()] ^ ((pid >> (index % 16)) as u8);
+    let stack = &nanos as *const u128 as usize;
+    for chunk in 0..len.div_ceil(8) {
+        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        hasher.write_u128(nanos);
+        hasher.write_u128(pid);
+        hasher.write_usize(stack);
+        hasher.write_usize(chunk);
+        let value = hasher.finish().to_le_bytes();
+        for (index, slot) in buf.iter_mut().skip(chunk * 8).take(8).enumerate() {
+            *slot = value[index];
+        }
     }
-    seed.iter().map(|b| format!("{b:02X}")).collect()
+    buf
+}
+
+#[cfg(windows)]
+fn status_ok(status: windows::Win32::Foundation::NTSTATUS) -> bool {
+    status.0 >= 0
+}
+
+fn random_hex_upper() -> String {
+    random_bytes(16)
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect()
 }
 
 fn random_uuid_upper() -> String {
@@ -93,6 +155,147 @@ fn random_uuid_upper() -> String {
         &hex[16..20],
         &hex[20..32]
     )
+}
+
+/// Windows 宽字符转换（注册表 API 用）
+#[cfg(windows)]
+fn wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// 直接读宽字符注册表值，避免控制台编码把中文/大括号读坏（与安装器同款实现）。
+#[cfg(windows)]
+fn read_reg_string(root: HKEY, subkey: &str, name: &str) -> Option<String> {
+    let subkey = wide(subkey);
+    let value = wide(name);
+    let mut size: u32 = 0;
+    let status = unsafe {
+        RegGetValueW(
+            root,
+            PCWSTR(subkey.as_ptr()),
+            PCWSTR(value.as_ptr()),
+            RRF_RT_REG_SZ,
+            None,
+            None,
+            Some(&mut size),
+        )
+    };
+    if status != ERROR_SUCCESS || size < 2 {
+        return None;
+    }
+    let mut buffer = vec![0u16; (size as usize + 1) / 2];
+    let status = unsafe {
+        RegGetValueW(
+            root,
+            PCWSTR(subkey.as_ptr()),
+            PCWSTR(value.as_ptr()),
+            RRF_RT_REG_SZ,
+            None,
+            Some(buffer.as_mut_ptr().cast()),
+            Some(&mut size),
+        )
+    };
+    if status != ERROR_SUCCESS {
+        return None;
+    }
+    let len = buffer
+        .iter()
+        .position(|&code| code == 0)
+        .unwrap_or(buffer.len());
+    let text = String::from_utf16_lossy(&buffer[..len]);
+    Some(
+        text.trim()
+            .trim_matches(|ch| ch == '{' || ch == '}')
+            .to_string(),
+    )
+}
+
+/// 规范化设备指纹：只保留 16 进制与连字符，统一大写（注册表里常带 `{}`）。
+fn normalize_client_sign(raw: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .filter(|ch| ch.is_ascii_hexdigit() || *ch == '-')
+        .collect();
+    let cleaned = cleaned.to_uppercase();
+    if cleaned.is_empty() {
+        random_uuid_upper()
+    } else {
+        cleaned
+    }
+}
+
+/// 本机设备指纹：优先 Windows 广告 ID（官方 `os_win32.getADDeviceID()` 的来源），
+/// 其次 MachineGuid，都没有才退回随机 UUID。
+#[cfg(windows)]
+fn machine_client_sign() -> String {
+    const ADVERTISING_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo";
+    if let Some(id) = read_reg_string(HKEY_CURRENT_USER, ADVERTISING_KEY, "Id")
+        .filter(|id| !id.is_empty() && id != "0")
+    {
+        return normalize_client_sign(&id);
+    }
+    const CRYPTOGRAPHY_KEY: &str = r"SOFTWARE\Microsoft\Cryptography";
+    if let Some(guid) = read_reg_string(HKEY_LOCAL_MACHINE, CRYPTOGRAPHY_KEY, "MachineGuid")
+        .filter(|guid| !guid.is_empty())
+    {
+        return normalize_client_sign(&guid);
+    }
+    random_uuid_upper()
+}
+
+#[cfg(not(windows))]
+fn machine_client_sign() -> String {
+    random_uuid_upper()
+}
+
+fn now_millis() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0)
+}
+
+/// 二维码内容：默认用官方默认分组的 legacy 链接（手机 App 原生识别），
+/// 设置环境变量 `PARTICLE_QR_MODE=st` 可切到 st 授权页做对比排查。
+fn scan_login_url(device_id: &str, unikey: &str, timestamp: u128) -> String {
+    let mode = std::env::var("PARTICLE_QR_MODE").unwrap_or_else(|_| "legacy".to_string());
+    if mode.eq_ignore_ascii_case("st") {
+        qr_scan_login_url(device_id, unikey, timestamp)
+    } else {
+        format!("https://music.163.com/login?codekey={unikey}")
+    }
+}
+
+/// 官方 3.x 的扫码链接：二维码内容不是 legacy 的 `music.163.com/login?codekey=`，
+/// 而是 st 平台的授权页，chainId 里绑定了本机 deviceId 与登录时间，服务端据此
+/// 把扫码的账号和这台「设备」关联起来。
+fn qr_scan_login_url(device_id: &str, unikey: &str, timestamp: u128) -> String {
+    format!(
+        "https://st.music.163.com/st/platform/scanlogin?codekey={unikey}&chainId=v1_{}_pc_login_{timestamp}&hdw_device=pc&hdw_appid=pc&hitExp=1",
+        device_id.trim()
+    )
+}
+
+/// 匿名会话的 username：官方 `Mn(deviceId)` 的等价实现
+///
+/// ```js
+/// e = XOR(deviceId, "3go8&$8*3*3h0k(2)2")
+/// digest = MD5(e).base64().replace("+","-").replace("/","_")
+/// username = base64(deviceId + " " + digest)
+/// ```
+fn anonymous_username(device_id: &str) -> String {
+    const SALT: &str = "3go8&$8*3*3h0k(2)2";
+    let salt = SALT.as_bytes();
+    let xored: Vec<u8> = device_id
+        .bytes()
+        .enumerate()
+        .map(|(index, byte)| byte ^ salt[index % salt.len()])
+        .collect();
+    let digest = base64::engine::general_purpose::STANDARD
+        .encode(Md5::digest(&xored))
+        .replace('+', "-")
+        .replace('/', "_");
+    base64::engine::general_purpose::STANDARD.encode(format!("{device_id} {digest}"))
 }
 
 fn md5_hex(text: &str) -> String {
@@ -232,7 +435,7 @@ impl NeteaseState {
             .unwrap_or_default();
 
         let client = Client::builder()
-            .user_agent(UA)
+            .user_agent(user_agent())
             .timeout(std::time::Duration::from_secs(15))
             .build()
             .unwrap_or_else(|_| Client::new());
@@ -301,11 +504,13 @@ impl NeteaseState {
 
     /// 补齐客户端标识 Cookie（文档 §7）；官方客户端会把 header 里的字段同步成 Cookie
     fn fill_client_cookies(&self, map: &mut BTreeMap<String, String>) {
-        map.entry("os".into()).or_insert_with(|| "pc".into());
-        map.entry("appver".into()).or_insert_with(|| APP_VER.into());
-        map.entry("osver".into()).or_insert_with(|| OS_VER.into());
-        map.entry("deviceId".into())
-            .or_insert_with(|| self.device.device_id.clone());
+        // 这些标识必须与 eapi header 里的值完全一致，所以是覆盖而不是「缺失才补」：
+        // 服务端 / 旧 session 里残留的 deviceId、旧版本号会让 header 与 Cookie 对不上，
+        // 正是「设备不稳定」的常见成因。
+        map.insert("os".into(), "pc".into());
+        map.insert("appver".into(), APP_VER.into());
+        map.insert("osver".into(), OS_VER.into());
+        map.insert("deviceId".into(), self.device.device_id.clone());
     }
 
     /// 请求头里的 Cookie：登录态 + 客户端标识
@@ -386,17 +591,7 @@ impl NeteaseState {
         }
         let endpoint = format!("/eapi/{}", &path[5..]);
 
-        let mut payload = serde_json::Map::new();
-        for (key, value) in params {
-            payload.insert(key.clone(), Value::String(value.clone()));
-        }
-        payload.insert("header".to_string(), self.header_value());
-        let body_json =
-            serde_json::to_string(&Value::Object(payload)).map_err(|e| e.to_string())?;
-
-        let digest = md5_hex(&format!("nobody{path}use{body_json}md5forencrypt"));
-        let plain = format!("{path}{EAPI_SEP}{body_json}{EAPI_SEP}{digest}");
-        let encoded = hex_upper(&aes_ecb_encrypt(plain.as_bytes()));
+        let encoded = eapi_encode(&path, params, &self.header_value())?;
 
         let mut last_error = String::from("eapi 通道不可用");
         for host in EAPI_HOSTS {
@@ -420,14 +615,33 @@ impl NeteaseState {
         api_path: &str,
         params: &BTreeMap<String, String>,
     ) -> Result<Value, String> {
-        match self.eapi(api_path, params).await {
-            Ok(value) => Ok(value),
-            Err(eapi_error) => match self.plain(&normalize_path(api_path), params).await {
-                Ok(value) => Ok(value),
-                Err(web_error) => Err(format!(
-                    "eapi 通道失败（{eapi_error}），明文接口也失败（{web_error}）"
-                )),
-            },
+        // 按需求只走明文接口（/api/...）：eapi 加密通道不使用
+        self.plain(&normalize_path(api_path), params).await
+    }
+
+    /// 确保存在匿名会话（`MUSIC_A`）
+    ///
+    /// 官方客户端启动后会先用设备号做一次 `/api/register/anonimous`，
+    /// 服务端因此认识这台设备；缺少匿名会话时扫码授权会被判「设备环境不稳定」。
+    async fn ensure_anonymous(&self) -> Result<(), String> {
+        if self.cookie_map().contains_key("MUSIC_A") {
+            return Ok(());
+        }
+        let mut params = BTreeMap::new();
+        params.insert(
+            "username".to_string(),
+            anonymous_username(&self.device.device_id),
+        );
+        params.insert("nonce".to_string(), random_uuid_upper());
+        let data = self.plain("/api/register/anonimous", &params).await?;
+        eprintln!(
+            "[netease] anon deviceId={} => {}",
+            self.device.device_id,
+            serde_json::to_string(&data).unwrap_or_default()
+        );
+        match data.get("code").and_then(Value::as_i64) {
+            Some(200) => Ok(()),
+            _ => Err(format!("匿名登录失败：{data}")),
         }
     }
 
@@ -443,6 +657,31 @@ impl NeteaseState {
             self.merge_cookies(pairs);
         }
     }
+}
+
+/// 按客户端协议拼 eapi 参数并加密。
+///
+/// `header` 在密文里必须是 **JSON 字符串**：客户端源码是
+/// `Object.assign(e, { header: JSON.stringify(n) })`，`formatParamKey` 再对整包做
+/// `JSON.stringify`，服务端最终收到的是被转义过一层字符串。直接塞对象
+/// （`"header":{...}`）能过 unikey 这类弱校验接口，但风控更严的接口会认为
+/// 报文不是官方客户端发的。
+fn eapi_encode(
+    path: &str,
+    params: &BTreeMap<String, String>,
+    header: &Value,
+) -> Result<String, String> {
+    let mut payload = serde_json::Map::new();
+    for (key, value) in params {
+        payload.insert(key.clone(), Value::String(value.clone()));
+    }
+    let header_text = serde_json::to_string(header).map_err(|e| e.to_string())?;
+    payload.insert("header".to_string(), Value::String(header_text));
+
+    let body_json = serde_json::to_string(&Value::Object(payload)).map_err(|e| e.to_string())?;
+    let digest = md5_hex(&format!("nobody{path}use{body_json}md5forencrypt"));
+    let plain = format!("{path}{EAPI_SEP}{body_json}{EAPI_SEP}{digest}");
+    Ok(hex_upper(&aes_ecb_encrypt(plain.as_bytes())))
 }
 
 /// 把前端传来的 JSON 对象转成表单参数（数字/布尔一律转字符串）
@@ -485,15 +724,47 @@ pub async fn netease_request(
     state.request(&path, &to_params(data)).await
 }
 
+/// 登录类接口优先走 eapi：官方客户端就是加密通道发的，明文通道会被风控当成网页端
+async fn login_call(
+    state: &NeteaseState,
+    api_path: &str,
+    params: &BTreeMap<String, String>,
+) -> Result<Value, String> {
+    match state.eapi(api_path, params).await {
+        Ok(value) => Ok(value),
+        Err(error) => {
+            eprintln!("[netease] eapi 失败，回退明文通道：{error}");
+            state.request(api_path, params).await
+        }
+    }
+}
+
 /// 扫码登录第一步：拿到 unikey（二维码内容里携带的 key）
 ///
 /// `type = 3` 表示 PC 客户端扫码（官方客户端用的就是这个值）；
 /// `type = 1` 是网页版，手机确认页会提示「网页端」。
 #[tauri::command]
 pub async fn netease_qr_begin(state: State<'_, NeteaseState>) -> Result<Value, String> {
+    // 先建立匿名会话：服务端据此确认「这台设备」存在，扫码授权才不会被判设备异常
+    if let Err(error) = state.ensure_anonymous().await {
+        eprintln!("[netease] 匿名会话建立失败：{error}");
+    }
     let mut params = BTreeMap::new();
     params.insert("type".into(), "3".into());
-    state.request("/api/login/qrcode/unikey", &params).await
+    let mut data = login_call(&state, "/api/login/qrcode/unikey", &params).await?;
+    let unikey = data
+        .get("unikey")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    if let (Some(unikey), Some(object)) = (unikey, data.as_object_mut()) {
+        let url = scan_login_url(&state.device.device_id, &unikey, now_millis());
+        eprintln!(
+            "[netease] qr begin deviceId={} url={url}",
+            state.device.device_id
+        );
+        object.insert("qrcodeUrl".into(), Value::String(url));
+    }
+    Ok(data)
 }
 
 /// 扫码登录第二步：轮询扫码状态
@@ -502,14 +773,21 @@ pub async fn netease_qr_begin(state: State<'_, NeteaseState>) -> Result<Value, S
 pub async fn netease_qr_check(
     state: State<'_, NeteaseState>,
     key: String,
+    secure_captcha: Option<String>,
 ) -> Result<Value, String> {
     let mut params = BTreeMap::new();
-    params.insert("key".into(), key);
+    params.insert("key".into(), key.clone());
     params.insert("type".into(), "3".into());
+    // 8821 表示这次登录需要人机验证，页面拿到的 secureCaptcha 要原样回传
+    params.insert("secureCaptcha".into(), secure_captcha.unwrap_or_default());
 
-    let data = state
-        .request("/api/login/qrcode/client/login", &params)
-        .await?;
+    let data = login_call(&state, "/api/login/qrcode/client/login", &params).await?;
+    // dev 排查用：把每一次轮询的原始结果打到终端（webview 的 console 看不到）
+    eprintln!(
+        "[netease] qr check key={} => {}",
+        key,
+        serde_json::to_string(&data).unwrap_or_default()
+    );
 
     if data.get("code").and_then(Value::as_i64) == Some(803) {
         state.apply_login_cookie(&data);
@@ -521,6 +799,10 @@ pub async fn netease_qr_check(
 /// 账号信息：未登录时 profile 为 null
 #[tauri::command]
 pub async fn netease_account(state: State<'_, NeteaseState>) -> Result<Value, String> {
+    // 未登录时也保证匿名会话存在（官方客户端启动即注册），后续接口会带上 MUSIC_A
+    if let Err(error) = state.ensure_anonymous().await {
+        eprintln!("[netease] 匿名会话建立失败：{error}");
+    }
     state
         .request("/api/nuser/account/get", &BTreeMap::new())
         .await
@@ -565,5 +847,66 @@ mod tests {
             "/api/song/detail"
         );
         assert_eq!(normalize_path("api/song/detail"), "/api/song/detail");
+    }
+
+    #[test]
+    fn eapi_header_is_encoded_as_json_string() {
+        let header = serde_json::json!({
+            "os": "pc",
+            "appver": APP_VER,
+            "deviceId": "0123456789ABCDEF",
+            "requestId": 0,
+        });
+        let encoded = eapi_encode("/api/login/qrcode/unikey", &BTreeMap::new(), &header).unwrap();
+        let plain = aes_ecb_decrypt(&decode_hex(&encoded).unwrap()).unwrap();
+        let text = String::from_utf8(plain).unwrap();
+        let parts: Vec<&str> = text.split(EAPI_SEP).collect();
+        assert_eq!(parts.len(), 3, "报文应是 path / body / digest 三段");
+        assert_eq!(parts[0], "/api/login/qrcode/unikey");
+        assert_eq!(parts[2].len(), 32);
+
+        let body: serde_json::Value = serde_json::from_str(parts[1]).unwrap();
+        assert_eq!(
+            body["header"],
+            serde_json::Value::String(serde_json::to_string(&header).unwrap())
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn device_sign_is_stable() {
+        let first = machine_client_sign();
+        let second = machine_client_sign();
+        assert!(!first.is_empty());
+        assert_eq!(first, second, "同一台机器两次读取的 clientSign 必须一致");
+    }
+
+    #[test]
+    fn device_id_has_full_entropy() {
+        let first = random_hex_upper();
+        let second = random_hex_upper();
+        assert_eq!(first.len(), 32, "deviceId 必须是 32 位 hex");
+        assert_ne!(first, second, "连续两次生成不能相同");
+        // 旧实现由纳秒低位推导，固定以 0000 结尾，服务端很容易识别成伪造设备
+        assert_ne!(&first[28..], "0000", "末尾不能是固定零字节");
+        assert_ne!(&second[28..], "0000", "末尾不能是固定零字节");
+    }
+
+    #[test]
+    fn anonymous_username_matches_client_algorithm() {
+        // 期望值由客户端算法（XOR → MD5 → Base64 → 拼 deviceId）独立算出
+        assert_eq!(
+            anonymous_username("BB3E7B3F7A7546FDAEDE19CD14F94D2B"),
+            "QkIzRTdCM0Y3QTc1NDZGREFFREUxOUNEMTRGOTREMkIgcFltbUNnQVZkMnhLcVlnMXZPSUFkUT09"
+        );
+    }
+
+    #[test]
+    fn qr_scan_url_carries_device_chain() {
+        let url = qr_scan_login_url("0123456789ABCDEF", "ABC123", 1_700_000_000_000);
+        assert!(url.starts_with("https://st.music.163.com/st/platform/scanlogin?"));
+        assert!(url.contains("codekey=ABC123"));
+        assert!(url.contains("chainId=v1_0123456789ABCDEF_pc_login_1700000000000"));
+        assert!(url.contains("hdw_device=pc"));
     }
 }
