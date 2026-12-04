@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full h-full flex flex-col items-center justify-center gap-1 bg-[var(--ui-panel)] text-[10px] text-[var(--ui-fg-muted)]"
+    class="w-full h-full flex flex-col items-center justify-center gap-1 bg-[var(--ui-panel)] text-[12px] text-[var(--ui-fg-muted)]"
   >
     <ImagePlus color="currentColor" :size="22" />
     <span>{{ t('common.custom') }}</span>

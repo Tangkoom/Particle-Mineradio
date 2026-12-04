@@ -193,7 +193,7 @@ watch(
             class="h-4 w-4 rounded-[4px]"
           />
           <span
-            class="truncate text-[11px] font-medium tracking-wide text-[var(--ui-fg-muted)]"
+            class="truncate text-[12px] font-medium tracking-wide text-[var(--ui-fg-muted)]"
           >
             Particle-Mineradio
           </span>
@@ -231,7 +231,7 @@ watch(
           <div class="truncate text-[13px] font-medium text-[var(--ui-fg)]">
             {{ state.name || '未在播放' }}
           </div>
-          <div class="mt-0.5 truncate text-[11px] text-[var(--ui-fg-muted)]">
+          <div class="mt-0.5 truncate text-[12px] text-[var(--ui-fg-muted)]">
             {{ state.artist || (state.hasSong ? '—' : '打开主界面选择歌曲') }}
           </div>
         </div>
@@ -266,7 +266,7 @@ watch(
           />
         </div>
         <div
-          class="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ui-fg-dim)]"
+          class="mt-1.5 flex items-center justify-between text-[12px] tabular-nums text-[var(--ui-fg-dim)]"
         >
           <span>{{ fmt(state.currentTime) }}</span>
           <span>{{ fmt(state.duration) }}</span>
@@ -344,7 +344,9 @@ watch(
           />
         </div>
 
-        <span class="w-6 text-right text-[10px] tabular-nums text-[var(--ui-fg-dim)]">
+        <span
+          class="w-6 text-right text-[12px] tabular-nums text-[var(--ui-fg-dim)]"
+        >
           {{ effectiveVolume }}
         </span>
       </div>
@@ -355,7 +357,7 @@ watch(
       <div class="mt-2.5 flex items-center gap-2">
         <button
           type="button"
-          class="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--ui-chip)] text-[11px] text-[var(--ui-fg-soft)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
+          class="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--ui-chip)] text-[12px] text-[var(--ui-fg-soft)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
           @click="runTrayAction('show')"
         >
           <Monitor :size="14" />
@@ -363,7 +365,7 @@ watch(
         </button>
         <button
           type="button"
-          class="flex h-8 items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
+          class="flex h-8 items-center justify-center gap-1.5 rounded-xl px-3 text-[12px] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
           @click="runTrayAction('quit')"
         >
           <LogOut :size="14" />

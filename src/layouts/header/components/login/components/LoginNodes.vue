@@ -1,7 +1,7 @@
 <template>
   <div class="login-mode-nodes">
     <div
-      style="box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05)"
+      style="box-shadow: inset 0 1px 0 var(--ui-inset)"
       class="flex items-center p-1.5 mb-2.75 relative rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)]"
     >
       <div class="provider-logo">{{ provider === 'qq' ? 'QQ' : 'NE' }}</div>

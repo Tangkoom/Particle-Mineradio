@@ -12,7 +12,7 @@
             width,
             height
           }"
-          class="rounded-xl dialog-content max-h-200"
+          class="dialog-content max-h-200"
         >
           <div class="flex items-center justify-between p-[10px_8px]">
             <div class="text-[16px] font-500 text-[var(--ui-fg)] pl-[12px]">
@@ -22,10 +22,13 @@
               <slot name="close" />
               <div
                 v-if="slotExist('close')"
-                class="common-transparent cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center"
+                class="common-transparent group cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center hover:!bg-[#e5484d]"
                 @click="clear"
               >
-                <X color="white" :size="16" />
+                <X
+                  class="stroke-current! text-[var(--ui-fg)] transition-colors group-hover:text-white"
+                  :size="16"
+                />
               </div>
             </div>
           </div>
@@ -89,10 +92,9 @@ const clear = (): void => {
 
 .dialog-content {
   background: linear-gradient(180deg, var(--ui-panel-a), var(--ui-panel-b));
-  border-radius: 15px;
+  border-radius: 14px;
   box-shadow:
     var(--ui-panel-shadow),
-    0 0 0 1px var(--ui-window-border),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    0 0 0 1px var(--ui-window-border);
 }
 </style>

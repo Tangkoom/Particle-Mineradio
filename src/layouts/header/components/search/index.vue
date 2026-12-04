@@ -1,11 +1,15 @@
 <template>
-  <div ref="rootRef" class="relative w-[calc(100%-600px)]" @wheel="onSearchWheel">
+  <div
+    ref="rootRef"
+    class="relative w-[calc(100%-600px)]"
+    @wheel="onSearchWheel"
+  >
     <div
       id="common-transparent"
-      class="window-controls relative rounded-4xl min-w-85 w-full inline-flex items-center justify-between px-3.75 text-xs h-8.75 gap-1.25 border border-white/10"
+      class="window-controls relative rounded-4xl min-w-85 w-full inline-flex items-center justify-between px-3.75 text-xs h-8.75 gap-1.25 border border-[var(--ui-window-border)] bg-[var(--ui-surface-b)]"
       :class="{ 'z-999': isFocus }"
     >
-      <Search color="white" :size="16" />
+      <Search color="currentColor" :size="16" />
       <input
         ref="inputRef"
         v-model="keyword"
@@ -32,11 +36,14 @@
       >
         <div v-if="showRecent" class="px-2 pb-1 pt-1.5">
           <div class="flex items-center justify-between px-1.5 pb-2">
-            <span class="text-[11px] font-medium tracking-wide text-[var(--ui-fg-dim)]">最近搜索</span>
+            <span
+              class="text-[12px] font-medium tracking-wide text-[var(--ui-fg-dim)]"
+              >最近搜索</span
+            >
             <button
               v-if="canExpand"
               type="button"
-              class="rounded-md px-1.5 py-0.5 text-[11px] text-[var(--ui-fg-muted)] transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
+              class="rounded-md px-1.5 py-0.5 text-[12px] text-[var(--ui-fg-muted)] transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
               @mousedown.prevent
               @click="recentExpanded = !recentExpanded"
             >
@@ -44,7 +51,10 @@
             </button>
           </div>
 
-          <div v-if="!recent.length" class="px-1.5 py-2 text-xs font-medium text-[var(--ui-fg-dim)]">
+          <div
+            v-if="!recent.length"
+            class="px-1.5 py-2 text-xs font-medium text-[var(--ui-fg-dim)]"
+          >
             暂无最近搜索
           </div>
 
@@ -52,13 +62,17 @@
             v-else
             ref="recentWrapRef"
             class="flex flex-wrap gap-2 pt-1 transition-[max-height] duration-300 ease-out"
-            :class="recentExpanded ? 'max-h-56 overflow-y-auto' : 'max-h-9 overflow-hidden'"
+            :class="
+              recentExpanded
+                ? 'max-h-56 overflow-y-auto'
+                : 'max-h-9 overflow-hidden'
+            "
           >
             <button
               v-for="item in visibleRecent"
               :key="item.key"
               type="button"
-              class="group relative inline-flex max-w-[150px] shrink-0 items-center rounded-lg border border-white/10 bg-[var(--ui-chip)] py-1 pl-2.5 pr-6 text-[11px] leading-4 text-[var(--ui-fg-soft)] transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
+              class="group relative inline-flex max-w-[150px] shrink-0 items-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-chip)] py-1 pl-2.5 pr-6 text-[12px] leading-4 text-[var(--ui-fg-soft)] transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
               :title="item.label"
               @mousedown.prevent
               @click="applyRecent(item)"
@@ -121,7 +135,9 @@ const error = ref('')
 const activeIndex = ref(-1)
 
 const options = ref<{ name: string; children: SongOption[] }[]>([])
-const flatOptions = computed(() => options.value.flatMap((group) => group.children))
+const flatOptions = computed(() =>
+  options.value.flatMap((group) => group.children)
+)
 
 type RecentType = 'song' | 'artist'
 
@@ -166,7 +182,10 @@ const visibleRecent = computed(() =>
   recentExpanded.value ? recent.value : recent.value.slice(0, RECENT_LIMIT)
 )
 const canExpand = computed(
-  () => recentExpanded.value || recent.value.length > RECENT_LIMIT || recentOverflowing.value
+  () =>
+    recentExpanded.value ||
+    recent.value.length > RECENT_LIMIT ||
+    recentOverflowing.value
 )
 
 const persistRecent = (): void => {
@@ -204,10 +223,10 @@ const addRecent = (song: NeteaseSong): void => {
     })
   }
   const keys = new Set(entries.map((item) => item.key))
-  recent.value = [...entries, ...recent.value.filter((item) => !keys.has(item.key))].slice(
-    0,
-    RECENT_MAX
-  )
+  recent.value = [
+    ...entries,
+    ...recent.value.filter((item) => !keys.has(item.key))
+  ].slice(0, RECENT_MAX)
   persistRecent()
   recentExpanded.value = false
   void nextTick(measureRecent)
@@ -388,7 +407,8 @@ const moveActive = (delta: number): void => {
 /** 键盘切换选中项时只滚动结果列表，避免 scrollIntoView 连带滚动整个窗口 */
 const scrollActiveIntoView = (): void => {
   const el = listRef.value
-  const item = el?.querySelectorAll<HTMLElement>('[data-result]')[activeIndex.value]
+  const item =
+    el?.querySelectorAll<HTMLElement>('[data-result]')[activeIndex.value]
   if (!el || !item) return
   const listRect = el.getBoundingClientRect()
   const itemRect = item.getBoundingClientRect()
@@ -415,7 +435,8 @@ const onSelectSong = (option: SongOption): void => {
 /** 把滚轮 deltaY 统一换算成像素（部分鼠标驱动/触控板会按行或按页上报） */
 const wheelPixels = (event: WheelEvent, el: HTMLElement): number => {
   if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return event.deltaY * 36
-  if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) return event.deltaY * el.clientHeight
+  if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE)
+    return event.deltaY * el.clientHeight
   return event.deltaY
 }
 
@@ -476,7 +497,6 @@ watch([isFocus, flatOptions], () => {
   const el = listRef.value
   if (el) el.scrollTop = 0
 })
-
 </script>
 
 <style lang="scss" src="./style.scss"></style>

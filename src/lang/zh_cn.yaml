@@ -77,9 +77,16 @@ home:
 
 # ── 歌词 ──
 lyrics:
+  nowPlaying: '正在播放'
   empty: '纯音乐，请欣赏'
   hint: '滚轮 / 拖动滚动歌词 · 点击歌词跳转 · ESC 退出'
   mode3d: '3D 歌词'
+  playOrder: '播放模式'
+  prev: '上一首'
+  next: '下一首'
+  play: '播放'
+  pause: '暂停'
+  seek: '点击跳转到指定进度'
 
 # ── 收藏 ──
 favorite:

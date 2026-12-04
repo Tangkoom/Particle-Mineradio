@@ -1,9 +1,15 @@
 <template>
-  <div v-if="loading" class="px-3 py-3 text-center text-xs font-medium text-[var(--ui-fg-muted)]">
+  <div
+    v-if="loading"
+    class="px-3 py-3 text-center text-xs font-medium text-[var(--ui-fg-muted)]"
+  >
     搜索中…
   </div>
 
-  <div v-else-if="error" class="px-3 py-3 text-center text-xs font-medium text-red-400">
+  <div
+    v-else-if="error"
+    class="px-3 py-3 text-center text-xs font-medium text-red-400"
+  >
     {{ error }}
   </div>
 
@@ -15,7 +21,9 @@
   </div>
 
   <div v-for="group in groups" :key="group.name">
-    <div class="px-3 pb-1 pt-2 text-[11px] font-medium tracking-wide text-[var(--ui-fg-dim)]">
+    <div
+      class="px-3 pb-1 pt-2 text-[12px] font-medium tracking-wide text-[var(--ui-fg-dim)]"
+    >
       {{ group.name }}
     </div>
 
@@ -25,7 +33,10 @@
       type="button"
       data-result
       class="flex w-full cursor-pointer select-none items-center gap-3 rounded-xl py-2 pl-3 pr-3 text-left text-[13px] leading-none text-[var(--ui-fg-soft)] outline-none transition-colors hover:bg-[var(--ui-hover)] hover:text-[var(--ui-fg)]"
-      :class="{ 'bg-[var(--ui-chip-active)] text-[var(--ui-fg)]': activeIndex === startIndex(group) + index }"
+      :class="{
+        'bg-[var(--ui-chip-active)] text-[var(--ui-fg)]':
+          activeIndex === startIndex(group) + index
+      }"
       @mouseenter="emit('activate', startIndex(group) + index)"
       @mousedown.prevent
       @click="emit('select', option)"
@@ -41,13 +52,15 @@
       <span v-else class="h-8 w-8 shrink-0 rounded-md bg-[var(--ui-chip)]" />
       <span
         v-if="songBadge(option.song)"
-        class="shrink-0 rounded-[4px] px-1 py-[1px] text-[10px] leading-none"
+        class="shrink-0 rounded-[4px] px-1 py-[1px] text-[12px] leading-none"
         :class="badgeClass(option.song)"
       >
         {{ t(songBadgeLabelKey(songBadge(option.song))) }}
       </span>
       <span class="min-w-0 flex-1 truncate">{{ option.name }}</span>
-      <span class="max-w-[45%] shrink-0 truncate text-[11px] text-[var(--ui-fg-dim)]">
+      <span
+        class="max-w-[45%] shrink-0 truncate text-[12px] text-[var(--ui-fg-dim)]"
+      >
         {{ option.song.artist }}
       </span>
     </button>

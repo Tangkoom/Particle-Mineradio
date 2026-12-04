@@ -162,6 +162,9 @@ body,
   width: 100%;
   height: 100%;
   padding: var(--shadow-gap);
+  /* 阴影画在带内边距的外层上，跟随内容圆角轮廓 */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 5px 12px rgba(0, 0, 0, 0.22));
 }
 
 .window-card {
@@ -170,15 +173,27 @@ body,
   height: 100%;
   overflow: hidden;
   position: relative;
+  isolation: isolate;
   border-radius: var(--radius);
-  /* 底色与描边跟随整体配色：深色主题近黑、浅色主题近白，不再固定一圈黑边 */
+  /* 窗口底板只是背景层，不再作为卡片容器：底色、描边画在 ::before 上，
+     内容卡片直接落在窗口表面上，避免卡片套卡片 */
+  background: transparent;
+}
+
+.window-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
   background: var(--ui-window-bg);
-  border: 1px solid var(--ui-window-border);
-  box-shadow: var(--ui-window-shadow);
+  box-shadow: inset 0 0 0 1px var(--ui-window-border);
 }
 
 html.is-maximized .window-shell {
   padding: 0;
+  filter: none;
 }
 
 html.is-maximized #app {
@@ -187,7 +202,9 @@ html.is-maximized #app {
 
 html.is-maximized .window-card {
   border-radius: 0;
-  border: 0;
+}
+
+html.is-maximized .window-card::before {
   box-shadow: none;
 }
 

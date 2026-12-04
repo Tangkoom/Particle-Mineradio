@@ -8,7 +8,7 @@
       <div class="flex items-center font-bold text-[var(--ui-fg)] text-[14px]">
         {{ t('queue.title') }}
       </div>
-      <div class="text-[10px] text-[var(--ui-fg-dim)] mt-1">
+      <div class="text-[12px] text-[var(--ui-fg-dim)] mt-1">
         {{ t('queue.hint') }}
       </div>
       <div class="flex items-center gap-1.5 mt-2">
@@ -18,7 +18,7 @@
           :class="{
             active: currentActive === item.value
           }"
-          class="flex-1 min-w-0 text-center whitespace-nowrap p-[4px_5px] rounded-4xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] text-[var(--ui-fg-muted)] cursor-pointer text-[10px]"
+          class="flex-1 min-w-0 text-center whitespace-nowrap p-[4px_5px] rounded-4xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] text-[var(--ui-fg-muted)] cursor-pointer text-[12px]"
           @click="activeClick(item.value)"
         >
           {{ t(item.name) }}

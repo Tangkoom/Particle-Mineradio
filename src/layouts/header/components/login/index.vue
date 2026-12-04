@@ -6,7 +6,7 @@
       @click="openDialog"
     >
       <AvatarRoot
-        class="bg-black inline-flex h-9 w-9 select-none items-center justify-center overflow-hidden rounded-full align-middle"
+        class="bg-[var(--ui-chip-active)] inline-flex h-9 w-9 select-none items-center justify-center overflow-hidden rounded-full align-middle"
       >
         <AvatarImage
           v-if="userStore.profile?.avatarUrl"
@@ -20,7 +20,11 @@
         {{
           userStore.profile?.nickname?.trim() ||
           (userStore.profile
-            ? t(userStore.profile.provider === 'qq' ? 'login.providerQq' : 'login.providerNetease')
+            ? t(
+                userStore.profile.provider === 'qq'
+                  ? 'login.providerQq'
+                  : 'login.providerNetease'
+              )
             : t('common.notLoggedIn'))
         }}
       </div>
@@ -29,7 +33,7 @@
       <template #close>
         <div
           id="common-transparent"
-          class="text-[#fff] h-7 px-2.75 flex items-center justify-center bg-[#b8292f]! rounded-lg text-[14px] cursor-pointer mr-2 hover:bg-[#a02329]! transition-colors"
+          class="text-white! bg-none! h-7 px-2.75 flex items-center justify-center bg-[#b8292f]! rounded-lg text-[14px] cursor-pointer mr-2 hover:bg-[#a02329]! transition-colors"
           :class="{ 'opacity-40 pointer-events-none': !userStore.isLoggedIn }"
           @click="handleLogout"
         >
@@ -77,7 +81,7 @@
                 >
                   MR
                 </div>
-                <div class="text-[var(--ui-fg-dim)] text-[10px]">
+                <div class="text-[var(--ui-fg-dim)] text-[12px]">
                   {{ isConnected ? t('common.connected') : t('login.waiting') }}
                 </div>
               </div>
@@ -151,9 +155,12 @@ const playerStore = usePlayerStore()
 
 const isShow = ref<boolean>(false)
 const isConnecting = ref<boolean>(false)
-const isConnected = ref<boolean>(false)
+/** 连线状态从本地缓存恢复：刷新 / 重开窗口后，登录面板还是上次连上的那一方 */
+const isConnected = ref<boolean>(userStore.connection.provider !== null)
 const logging = ref<boolean>(false)
-const connectedProvider = ref<MusicProvider>('netease')
+const connectedProvider = ref<MusicProvider>(
+  userStore.connection.provider ?? userStore.activeProvider
+)
 const pendingProvider = ref<MusicProvider>('netease')
 
 const providers = computed(() => [
@@ -293,12 +300,19 @@ const onConnectEnd = (e: MouseEvent): void => {
 
 const openDialog = (): void => {
   isShow.value = true
-  // 打开弹窗时，把当前使用中的账号重新连上
-  if (userStore.isLoggedIn) {
-    nextTick(() => connectFlow(userStore.activeProvider))
-  } else {
-    disconnectFlow()
-  }
+  // 打开弹窗时优先恢复本地缓存的连线；没有缓存再按当前登录账号连一条
+  nextTick(() => {
+    const cached = userStore.connection.provider
+    if (cached && userStore.accounts[cached].profile) {
+      connectFlow(cached)
+      return
+    }
+    if (userStore.isLoggedIn) {
+      connectFlow(userStore.activeProvider)
+    } else {
+      disconnectFlow()
+    }
+  })
 }
 
 const close = (): void => {
@@ -306,7 +320,7 @@ const close = (): void => {
   isShow.value = false
 }
 
-/** 根据当前 DOM 坐标绘制一条连接线（切换来源时重建） */
+/** 根据当前 DOM 坐标绘制一条连接线（切换来源时重建），并写入本地缓存 */
 const connectFlow = (provider: MusicProvider): void => {
   const source = sourceRefs[provider]
   if (!source || !targetPortRef.value || !flowSvgRef.value) return
@@ -320,11 +334,13 @@ const connectFlow = (provider: MusicProvider): void => {
   ]
   isConnected.value = true
   connectedProvider.value = provider
+  userStore.setConnection(provider)
 }
 
 const disconnectFlow = (): void => {
   connections.value = []
   isConnected.value = false
+  userStore.setConnection(null)
 }
 
 /**
@@ -351,7 +367,6 @@ onBeforeUnmount(() => {
   flowObserver = null
   stopQrLogin()
 })
-
 
 /** 切换当前使用的音乐源，并重新拉取该账号的歌单 / 最近播放 */
 const activateProvider = async (provider: MusicProvider): Promise<void> => {

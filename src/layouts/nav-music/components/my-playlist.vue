@@ -51,7 +51,7 @@
         <div class="text-[12px] text-[var(--ui-fg-soft)] truncate">
           {{ item.name }}
         </div>
-        <div class="text-[10.5px] text-[var(--ui-fg-dim)]">
+        <div class="text-[12px] text-[var(--ui-fg-dim)]">
           {{ t('unit.tracks', { value: item.trackCount }) }}
         </div>
       </div>
@@ -71,7 +71,7 @@
         <div class="text-[12px] text-[var(--ui-fg-soft)] truncate">
           {{ t('playlist.create') }}
         </div>
-        <div class="text-[10.5px] text-[var(--ui-fg-dim)] truncate">
+        <div class="text-[12px] text-[var(--ui-fg-dim)] truncate">
           {{ t('playlist.createHint') }}
         </div>
       </div>
@@ -96,7 +96,7 @@
           <div
             v-for="opt in privacyOptions"
             :key="opt.value"
-            class="flex-1 text-center p-[5px_8px] rounded-4xl border text-[11px] cursor-pointer transition-colors"
+            class="flex-1 text-center p-[5px_8px] rounded-4xl border text-[12px] cursor-pointer transition-colors"
             :class="
               privacy === opt.value
                 ? 'bg-[var(--ui-chip-active)] border-[var(--ui-line)] text-[var(--ui-fg)]'
@@ -107,7 +107,7 @@
             {{ t(opt.label) }}
           </div>
         </div>
-        <div v-if="createError" class="create-error text-[11px]">
+        <div v-if="createError" class="create-error text-[12px]">
           {{ createError }}
         </div>
         <div class="flex justify-end gap-2">
@@ -138,7 +138,10 @@
 import { useUserStore } from '@src/stores/user'
 import { usePlayerStore } from '@src/stores/player'
 import { createPlaylist, type NeteasePlaylist } from '@src/utils/netease'
-import { getActivePlaylistSongs, getActiveUserPlaylists } from '@src/utils/provider'
+import {
+  getActivePlaylistSongs,
+  getActiveUserPlaylists
+} from '@src/utils/provider'
 import { AudioLines, Play, LoaderCircle, Plus } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 

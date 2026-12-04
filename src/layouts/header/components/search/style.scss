@@ -7,10 +7,10 @@
 
 /* 白色主题：下拉面板同样走 Mac 毛玻璃，和设置弹窗 / 队列面板保持一致 */
 html[data-ui-tone='light'] .search-panel {
-  border-color: rgba(255, 255, 255, 0.7) !important;
+  border-color: var(--ui-line) !important;
   box-shadow:
-    0 24px 60px rgba(15, 17, 21, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    0 24px 60px rgba(15, 17, 21, 0.16),
+    inset 0 1px 0 var(--ui-inset) !important;
   backdrop-filter: blur(44px) saturate(1.8);
   -webkit-backdrop-filter: blur(44px) saturate(1.8);
 }

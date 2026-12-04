@@ -27,9 +27,12 @@
       </div>
       <div
         @click="closeApp"
-        class="cursor-pointer commmon-shadow hover:bg-red-500 w-7 h-7 rounded-lg flex items-center justify-center"
+        class="group cursor-pointer w-7 h-7 rounded-lg flex items-center justify-center hover:!bg-[#e5484d]"
       >
-        <X color="currentColor" :size="16" />
+        <X
+          class="stroke-current! text-[var(--ui-fg)] transition-colors group-hover:text-white"
+          :size="16"
+        />
       </div>
     </div>
     <Setting ref="settingRef" />
@@ -75,14 +78,31 @@ const closeApp = async (): Promise<void> => {
   }
 }
 
+// 只有明确是「登录过期 / 未登录」才清缓存；断网、Rust 侧桥接失败等临时错误都保留本地资料
+function isAuthExpired(error: unknown): boolean {
+  const err = error as {
+    status?: number
+    response?: { status?: number }
+    message?: string
+  }
+  const status = err?.status ?? err?.response?.status
+  if (status === 401 || status === 403) return true
+  const message = String(err?.message ?? error ?? '')
+  return /401|403|未登录|登录已?过期|not\s*login|expired/i.test(message)
+}
+
 // 启动时若本地保留过登录资料，校验 Rust 侧保存的登录 Cookie 是否仍有效
 onMounted(async () => {
   if (!userStore.isLoggedIn) return
   try {
     await ensureActiveBridge()
     await refreshActiveProfile()
-  } catch {
-    userStore.clearProfile()
+  } catch (error) {
+    if (isAuthExpired(error)) {
+      userStore.clearProfile()
+    } else {
+      console.warn('[header] 登录资料校验失败，保留本地缓存', error)
+    }
   }
 })
 </script>

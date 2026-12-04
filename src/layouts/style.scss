@@ -24,13 +24,11 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background:
-      linear-gradient(180deg, rgba(4, 7, 12, 0.02), rgba(3, 5, 9, 0.88) 100%),
-      repeating-linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.024) 0 1px,
-        transparent 1px 42px
-      );
+    background: linear-gradient(
+      180deg,
+      rgba(4, 7, 12, 0.02),
+      rgba(3, 5, 9, 0.88) 100%
+    );
     opacity: 1;
     transform: translateZ(0);
     backface-visibility: hidden;
@@ -45,9 +43,9 @@
 }
 
 .tag:hover {
-  color: #fff;
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--ui-fg);
+  border-color: var(--ui-fg);
+  background: var(--ui-chip-active);
 }
 
 .transparent-btn {
@@ -63,6 +61,6 @@
       rgba(var(--fc-accent-rgb), 0.23),
       transparent 60%
     ),
-    rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    var(--ui-chip);
+  box-shadow: inset 0 1px 0 var(--ui-inset);
 }

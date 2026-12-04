@@ -35,13 +35,17 @@
             <div class="text-[12px] font-bold text-[var(--ui-fg-muted)]">
               {{ currentData.date }}
             </div>
-            <div class="text-[var(--ui-fg)] text-[70px] leading-17.5 font-bold mb-2">
+            <div
+              class="text-[var(--ui-fg)] text-[70px] leading-17.5 font-bold mb-2"
+            >
               {{ currentData.time }}
             </div>
             <div class="text-[var(--ui-fg)] text-[24px] font-bold mb-2">
               “{{ currentQuote }}”
             </div>
-            <div class="flex items-center text-[12px] text-[var(--ui-fg-muted)] mb-4">
+            <div
+              class="flex items-center text-[12px] text-[var(--ui-fg-muted)] mb-4"
+            >
               <Minus color="white" :size="16" />
               {{ t('home.dailyQuote') }}
             </div>
@@ -100,11 +104,11 @@
               <div class="w-full flex items-center">
                 <div class="w-[55%] commonly-used rounded-2xl p-[12px_20px]">
                   <div class="flex items-center justify-between">
-                    <span class="text-[var(--ui-fg-soft)] text-[10px]">
+                    <span class="text-[var(--ui-fg-soft)] text-[12px]">
                       {{ t('home.sectionListening') }}
                     </span>
                     <span
-                      class="text-[var(--ui-fg-dim)] text-[10px] cursor-pointer hover:text-[var(--ui-fg)]"
+                      class="text-[var(--ui-fg-dim)] text-[12px] cursor-pointer hover:text-[var(--ui-fg)]"
                     >
                       {{ t('home.viewTaste') }}
                     </span>
@@ -114,7 +118,7 @@
                       <span class="text-[var(--ui-fg)] text-[20px] font-bold">
                         {{ t('unit.minutes', { value: todayStats.minutes }) }}
                       </span>
-                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[12px]">
                         {{ t('home.listeningMinutes') }}
                       </span>
                     </div>
@@ -122,15 +126,17 @@
                       <span class="text-[var(--ui-fg)] text-[20px] font-bold">
                         {{ t('unit.tracks', { value: todayStats.count }) }}
                       </span>
-                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[12px]">
                         {{ t('home.listeningToday') }}
                       </span>
                     </div>
                     <div class="flex-1 flex flex-col">
-                      <span class="text-[var(--ui-fg)] text-[20px] font-bold truncate">
+                      <span
+                        class="text-[var(--ui-fg)] text-[20px] font-bold truncate"
+                      >
                         {{ todayStats.topArtist }}
                       </span>
-                      <span class="text-[var(--ui-fg-dim)] text-[10px]">
+                      <span class="text-[var(--ui-fg-dim)] text-[12px]">
                         {{ t('home.recentFavorite') }}
                       </span>
                     </div>
@@ -158,9 +164,7 @@
                     <div
                       class="flex flex-col h-full justify-between ml-2 min-w-0"
                     >
-                      <div
-                        class="text-[var(--ui-fg-soft)] text-[10px] pb-1.75"
-                      >
+                      <div class="text-[var(--ui-fg-soft)] text-[12px] pb-1.75">
                         {{ t('home.sectionNextUp') }}
                       </div>
                       <div
@@ -168,9 +172,7 @@
                       >
                         {{ nextSong?.name || t('player.noNext') }}
                       </div>
-                      <div
-                        class="text-[var(--ui-fg-dim)] text-[10px] truncate"
-                      >
+                      <div class="text-[var(--ui-fg-dim)] text-[12px] truncate">
                         {{ nextSong?.artist || '—' }}
                       </div>
                     </div>
@@ -188,13 +190,13 @@
                   @click.stop="void onClickDaily"
                 >
                   <div>
-                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[12px] pb-1">
                       {{ t('home.sectionForYou') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('home.forYouTitle') }}
                     </div>
-                    <div class="text-[var(--ui-fg-dim)] text-[10px]">
+                    <div class="text-[var(--ui-fg-dim)] text-[12px]">
                       {{ t('home.forYouDesc') }}
                     </div>
                   </div>
@@ -208,15 +210,13 @@
                   <div
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
-                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[12px] pb-1">
                       {{ t('home.sectionRanking') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('home.rankingTitle') }}
                     </div>
-                    <div
-                      class="text-[var(--ui-fg-dim)] text-[10px] truncate"
-                    >
+                    <div class="text-[var(--ui-fg-dim)] text-[12px] truncate">
                       {{ t('home.rankingDesc') }}
                     </div>
                   </div>
@@ -238,15 +238,13 @@
                   <div
                     class="w-[calc(100%-84px)] flex flex-col justify-between h-full"
                   >
-                    <div class="text-[var(--ui-fg-soft)] text-[10px] pb-1">
+                    <div class="text-[var(--ui-fg-soft)] text-[12px] pb-1">
                       {{ t('home.sectionPlatform') }}
                     </div>
                     <div class="text-[var(--ui-fg)] text-[18px] font-bold">
                       {{ t('home.myPlaylist') }}
                     </div>
-                    <div
-                      class="text-[var(--ui-fg-dim)] text-[10px] truncate"
-                    >
+                    <div class="text-[var(--ui-fg-dim)] text-[12px] truncate">
                       {{ t('home.myPlaylistDesc') }}
                     </div>
                   </div>
@@ -302,15 +300,18 @@ import BottomBar from './bottom-bar/index.vue'
 import NavMusic from './nav-music/index.vue'
 import ThreeBg from './three-bg/index.vue'
 import LyricsStage from './three-bg/components/lyrics/index.vue'
-import { Minus, ChevronRight, AudioLines, ChartNoAxesColumn, Music } from '@lucide/vue'
+import {
+  Minus,
+  ChevronRight,
+  AudioLines,
+  ChartNoAxesColumn,
+  Music
+} from '@lucide/vue'
 import { commonlyUsedItem } from './util'
 import dayjs from 'dayjs'
 import { useUserStore } from '@src/stores/user'
 import { usePlayerStore } from '@src/stores/player'
-import {
-  getActiveDailySongs,
-  getActiveRecentSongs
-} from '@src/utils/provider'
+import { getActiveDailySongs, getActiveRecentSongs } from '@src/utils/provider'
 import { getTodayListeningStats } from '@src/utils/listening'
 import { useI18n } from 'vue-i18n'
 // import createWindow from '@src/utils/createWindow'
@@ -321,8 +322,6 @@ let statsTimer: any
 const { t } = useI18n({ useScope: 'global' })
 
 const navMusicRef = useTemplateRef<InstanceType<typeof NavMusic>>('navMusicRef')
-
-
 
 const userStore = useUserStore()
 const playerStore = usePlayerStore()
@@ -372,7 +371,9 @@ const nextCoverFailed = ref<boolean>(false)
 watch(
   () => {
     const song = nextSong.value
-    return song ? `${song.provider}:${song.mid || song.id}:${song.coverUrl}` : ''
+    return song
+      ? `${song.provider}:${song.mid || song.id}:${song.coverUrl}`
+      : ''
   },
   () => {
     nextCoverFailed.value = false

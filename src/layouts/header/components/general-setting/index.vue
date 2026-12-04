@@ -25,7 +25,13 @@
             }"
             class="w-25 h-25 shrink-0 rounded-lg overflow-hidden cursor-pointer mr-2 border border-solid border-[var(--ui-line)] hover:border-[var(--ui-fg-dim)]"
           >
-            <img v-if="theme.image" :src="theme.image" class="w-full h-full object-cover" alt="" draggable="false" />
+            <img
+              v-if="theme.image"
+              :src="theme.image"
+              class="w-full h-full object-cover"
+              alt=""
+              draggable="false"
+            />
             <component :is="theme.component" v-else />
           </div>
         </div>
@@ -54,13 +60,11 @@
         class="mt-3 rounded-xl border border-solid border-[var(--ui-line)] bg-[var(--ui-chip)] p-3"
       >
         <div class="flex items-center justify-between">
-          <div class="text-[var(--ui-fg)] text-[13px]">{{ t('settings.cbgTitle') }}</div>
+          <div class="text-[var(--ui-fg)] text-[13px]">
+            {{ t('settings.cbgTitle') }}
+          </div>
           <div class="flex items-center">
-            <button
-              class="setting-chip"
-              :disabled="busy"
-              @click="onPickFile"
-            >
+            <button class="setting-chip" :disabled="busy" @click="onPickFile">
               <FolderOpen :size="13" class="mr-1" />
               {{ t('settings.cbgChoose') }}
             </button>
@@ -113,15 +117,18 @@
           </div>
         </div>
 
-        <div class="mt-2 text-[11px] leading-4 text-[var(--ui-fg-dim)]">
+        <div class="mt-2 text-[12px] leading-4 text-[var(--ui-fg-dim)]">
           {{ limitHint }}
         </div>
-        <div v-if="error" class="setting-error mt-1 text-[11px] leading-4 text-[#ff7a7a]">
+        <div
+          v-if="error"
+          class="setting-error mt-1 text-[12px] leading-4 text-[#ff7a7a]"
+        >
           {{ error }}
         </div>
         <div
           v-else-if="!useStore.settings.customBgPath"
-          class="mt-1 text-[11px] leading-4 text-[#f5c77e]"
+          class="mt-1 text-[12px] leading-4 text-[#f5c77e]"
         >
           {{ t('settings.cbgEmpty') }}
         </div>
@@ -139,13 +146,16 @@
             class="inline-flex min-w-[160px] items-center justify-between rounded-lg px-[15px] text-xs leading-none h-[35px] gap-[5px] bg-[var(--ui-field)] text-[var(--ui-fg)] text-grass11 hover:bg-[var(--ui-hover)]"
             aria-label="Select language"
           >
-            <SelectValue :placeholder="t('settings.language')" class="text-[var(--ui-fg)]" />
+            <SelectValue
+              :placeholder="t('settings.language')"
+              class="text-[var(--ui-fg)]"
+            />
             <ChevronDown :size="16" />
           </SelectTrigger>
 
           <SelectPortal>
             <SelectContent
-              class="min-w-[160px] bg-[#222] rounded-lg shadow-[0_0_0_.5px_#ffffff29,_0_3px_8px_0_#0000000a,_0_0_20px_0_#0000000d] z-[100] hover:border-none"
+              class="min-w-[160px] bg-[var(--ui-popover-bg)] rounded-lg shadow-[0_0_0_1px_var(--ui-line),0_10px_28px_rgba(0,0,0,0.16)] z-[100] hover:border-none"
               :side-offset="5"
             >
               <SelectViewport class="p-[5px]">
@@ -153,7 +163,7 @@
                   <SelectItem
                     v-for="option in languageOptions"
                     :key="option.value"
-                    class="text-xs leading-none rounded-[3px] flex items-center p-[10px_8px] hover:bg-[#545557] rounded-[10px]"
+                    class="text-xs leading-none flex items-center p-[10px_8px] rounded-[10px] cursor-pointer outline-none data-[highlighted]:bg-[var(--ui-chip)]"
                     :value="option.value"
                   >
                     <SelectItemText class="text-[var(--ui-fg)]">
@@ -282,11 +292,13 @@ const onThemeClickCapture = (e: MouseEvent): void => {
 }
 
 /** 整体界面配色：纯黑是历史默认，纯白给浅色壁纸用，跟随背景则按背景亮度自动切换 */
-const appearanceOptions = computed<{ label: string; value: Appearance }[]>(() => [
-  { label: 'settings.appearanceDark', value: 'dark' },
-  { label: 'settings.appearanceLight', value: 'light' },
-  { label: 'settings.appearanceAuto', value: 'auto' }
-])
+const appearanceOptions = computed<{ label: string; value: Appearance }[]>(
+  () => [
+    { label: 'settings.appearanceDark', value: 'dark' },
+    { label: 'settings.appearanceLight', value: 'light' },
+    { label: 'settings.appearanceAuto', value: 'auto' }
+  ]
+)
 
 const updateAppearance = (value: Appearance): void => {
   useStore.setAppearance(value)
@@ -339,13 +351,16 @@ const toneOptions = computed<{ label: string; value: CustomBgTone }[]>(() => [
 ])
 
 const formatSize = (bytes: number): string => {
-  if (bytes >= 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
+  if (bytes >= 1024 * 1024 * 1024)
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
   return `${Math.round(bytes / 1024 / 1024)} MB`
 }
 
 const limitHint = computed(() => {
   const kind = useStore.settings.customBgKind
-  const exts = (kind === 'video' ? VIDEO_EXTENSIONS : IMAGE_EXTENSIONS).join(' / ')
+  const exts = (kind === 'video' ? VIDEO_EXTENSIONS : IMAGE_EXTENSIONS).join(
+    ' / '
+  )
   const separator = t('settings.cbgSeparator')
   return `${t('settings.cbgFormats')}${exts}${separator}${t('settings.cbgMaxSize')} ${formatSize(
     SIZE_LIMIT[kind]
@@ -365,7 +380,11 @@ watch(
  * autoKind 用于「从文件选择框挑回来的文件」——类型以文件本身为准，直接切好芯片，
  * 只有用户手动粘贴路径时才提示他去改类型。
  */
-const applyPath = async (raw: string, force = false, autoKind = false): Promise<void> => {
+const applyPath = async (
+  raw: string,
+  force = false,
+  autoKind = false
+): Promise<void> => {
   const value = raw.trim().replace(/^"+|"+$/g, '')
   if (!value) {
     error.value = ''
@@ -434,7 +453,8 @@ const onKindChange = (kind: CustomBgKind): void => {
   if (useStore.settings.customBgKind === kind) return
   useStore.settings.customBgKind = kind
   error.value = ''
-  if (useStore.settings.customBgPath) void applyPath(useStore.settings.customBgPath, true)
+  if (useStore.settings.customBgPath)
+    void applyPath(useStore.settings.customBgPath, true)
 }
 
 const onToneChange = (tone: CustomBgTone): void => {

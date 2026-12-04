@@ -8,7 +8,7 @@
 
 #common-transparent,
 .common-transparent:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--ui-surface-b);
   border: 0;
   backdrop-filter: blur(12px) saturate(1.8) brightness(1.16);
   -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.16);
@@ -40,11 +40,7 @@
   --tone-b: #f8f4ee;
   --tone-c: #2442ff;
   position: relative;
-  background: linear-gradient(
-    142deg,
-    rgba(18, 21, 26, 0.36),
-    rgba(8, 9, 13, 0.46)
-  );
+  background: linear-gradient(142deg, var(--ui-surface-a), var(--ui-surface-b));
   box-shadow:
     inset 0 0 2px 1px rgba(255, 255, 255, 0.35),
     inset 0 0 10px 4px rgba(255, 255, 255, 0.15),
@@ -62,7 +58,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    opacity: 0.86;
+    opacity: 0.55;
     background:
       linear-gradient(
         118deg,
@@ -89,19 +85,21 @@
 :root {
   --ui-fg: #ffffff;
   --ui-fg-soft: rgba(255, 255, 255, 0.82);
-  --ui-fg-muted: rgba(255, 255, 255, 0.55);
-  --ui-fg-dim: rgba(255, 255, 255, 0.42);
+  --ui-fg-muted: rgba(255, 255, 255, 0.74);
+  --ui-fg-dim: rgba(255, 255, 255, 0.68);
   --ui-line: rgba(23, 23, 23, 1);
-  --ui-surface-a: rgba(18, 21, 26, 0.36);
-  --ui-surface-b: rgba(8, 9, 13, 0.46);
+  --ui-surface-a: rgba(15, 18, 24, 0.78);
+  --ui-surface-b: rgba(6, 7, 10, 0.84);
   /* 窗口最外圈底色与描边：原来写死 #000 + 白 7% 边，浅色主题下会突出一圈黑 */
   --ui-window-bg: #05060a;
   --ui-window-border: rgba(255, 255, 255, 0.08);
-  --ui-window-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 5px 12px rgba(0, 0, 0, 0.22);
+  --ui-window-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3), 0 5px 12px rgba(0, 0, 0, 0.22);
   /* 弹窗 / 托盘面板这类实心层 */
   --ui-panel: #0b0c0f;
   --ui-panel-a: #171719;
   --ui-panel-b: #0c0b0c;
+  --ui-popover-bg: #17181c;
   --ui-panel-shadow: 0 26px 90px rgba(0, 0, 0, 0.56);
   /* 输入框、胶囊按钮、遮罩 */
   --ui-field: rgba(255, 255, 255, 0.07);
@@ -112,26 +110,40 @@
   --ui-tray-bg: #0b0c0f;
   --ui-tray-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
   --ui-hover: rgba(255, 255, 255, 0.08);
+  /* 玻璃卡片/节点/端口：登录弹窗等在两种色调下复用同一套语义变量 */
+  --ui-glass-a: rgba(255, 255, 255, 0.045);
+  --ui-glass-b: rgba(255, 255, 255, 0.015);
+  --ui-glass-line: rgba(255, 255, 255, 0.12);
+  --ui-glass-glow: rgba(255, 255, 255, 0.13);
+  --ui-inset: rgba(255, 255, 255, 0.06);
+  --ui-orb-fg: #ffffff;
+  --ui-accent: 255, 255, 255;
+  --ui-success: #34d399;
+  --ui-card-active-bg: rgba(255, 255, 255, 0.07);
+  --ui-card-active-line: rgba(255, 255, 255, 0.55);
+  --ui-card-active-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+  --ui-port-bg: rgba(9, 11, 16, 0.94);
   color-scheme: dark;
 }
 
 html[data-ui-tone='light'] {
   --ui-fg: #0f1115;
   --ui-fg-soft: rgba(15, 17, 21, 0.86);
-  --ui-fg-muted: rgba(15, 17, 21, 0.64);
-  --ui-fg-dim: rgba(15, 17, 21, 0.45);
-  --ui-line: rgba(15, 17, 21, 0.12);
-  --ui-surface-a: rgba(255, 255, 255, 0.66);
-  --ui-surface-b: rgba(255, 255, 255, 0.82);
+  --ui-fg-muted: rgba(15, 17, 21, 0.74);
+  --ui-fg-dim: rgba(15, 17, 21, 0.62);
+  --ui-line: rgba(15, 17, 21, 0.14);
+  --ui-surface-a: rgba(255, 255, 255, 0.74);
+  --ui-surface-b: rgba(255, 255, 255, 0.9);
   /* 窗口本体保持一层很淡的暖白，玻璃层次靠卡片和大模糊来做 */
   --ui-window-bg: #f4f4f2;
   --ui-window-border: rgba(15, 17, 21, 0.1);
   --ui-window-shadow:
     0 1px 2px rgba(15, 17, 21, 0.1), 0 5px 12px rgba(15, 17, 21, 0.09);
   /* 弹窗 / 面板：半透明白玻璃 */
-  --ui-panel: rgba(255, 255, 255, 0.74);
+  --ui-panel: rgba(255, 255, 255, 0.82);
   --ui-panel-a: rgba(255, 255, 255, 0.85);
-  --ui-panel-b: rgba(247, 247, 245, 0.7);
+  --ui-panel-b: rgba(247, 247, 245, 0.8);
+  --ui-popover-bg: #ffffff;
   --ui-panel-shadow:
     0 30px 70px rgba(15, 17, 21, 0.2), 0 2px 10px rgba(15, 17, 21, 0.08);
   --ui-field: rgba(15, 17, 21, 0.05);
@@ -141,6 +153,15 @@ html[data-ui-tone='light'] {
   --ui-tray-bg: #ffffff;
   --ui-tray-shadow: 0 8px 24px rgba(15, 17, 21, 0.18);
   --ui-hover: rgba(15, 17, 21, 0.07);
+  --ui-glass-a: rgba(15, 17, 21, 0.055);
+  --ui-glass-b: rgba(15, 17, 21, 0.02);
+  --ui-glass-line: rgba(15, 17, 21, 0.16);
+  --ui-glass-glow: rgba(15, 17, 21, 0.05);
+  --ui-inset: rgba(15, 17, 21, 0.08);
+  --ui-orb-fg: #0f1115;
+  --ui-accent: 15, 17, 21;
+  --ui-success: #0b7a53;
+  --ui-port-bg: #ffffff;
   /* 玻璃参数集中在这里，两处以上复用 */
   --glass-blur: 34px;
   --glass-saturate: 1.9;
@@ -171,12 +192,13 @@ html[data-ui-tone='light'] {
   .commonly-used {
     background: linear-gradient(
       160deg,
-      rgba(255, 255, 255, 0.58),
-      rgba(255, 255, 255, 0.4)
+      var(--ui-surface-a),
+      var(--ui-surface-b)
     );
     border: var(--glass-edge);
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
     box-shadow:
       0 18px 40px rgba(15, 17, 21, 0.1),
       0 1px 2px rgba(15, 17, 21, 0.07),
@@ -185,26 +207,21 @@ html[data-ui-tone='light'] {
 
     &::before {
       opacity: 0.36;
-      background:
-        linear-gradient(
-          118deg,
-          color-mix(in srgb, var(--tone-a) 16%, transparent),
-          transparent 38%,
-          color-mix(in srgb, var(--tone-b) 22%, transparent) 74%,
-          transparent
-        ),
-        linear-gradient(
-          90deg,
-          rgba(16, 18, 22, 0.03) 0 1px,
-          transparent 1px 38px
-        );
+      background: linear-gradient(
+        118deg,
+        color-mix(in srgb, var(--tone-a) 16%, transparent),
+        transparent 38%,
+        color-mix(in srgb, var(--tone-b) 22%, transparent) 74%,
+        transparent
+      );
     }
   }
 
   .daily-review-card {
     border: var(--glass-edge);
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
     box-shadow:
       0 14px 34px rgba(15, 17, 21, 0.1),
       var(--glass-sheen);
@@ -219,20 +236,18 @@ html[data-ui-tone='light'] {
         rgba(76, 100, 255, 0.12),
         transparent 66%
       ),
-      linear-gradient(160deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.5));
+      linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.66),
+        rgba(255, 255, 255, 0.5)
+      );
 
     &::before {
-      background:
-        linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.02),
-          rgba(255, 255, 255, 0.55) 100%
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(16, 18, 22, 0.035) 0 1px,
-          transparent 1px 42px
-        );
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.02),
+        rgba(255, 255, 255, 0.55) 100%
+      );
     }
   }
 

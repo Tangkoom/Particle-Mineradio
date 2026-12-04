@@ -89,7 +89,7 @@
                 class="absolute bottom-full left-0 mb-2 w-56 max-h-64 overflow-y-auto rounded-xl border border-[var(--ui-line)] bg-[var(--ui-panel)] backdrop-blur-xl shadow-2xl z-50 p-1"
                 @click.stop
               >
-                <div class="px-2.5 py-1.5 text-[10px] text-[var(--ui-fg-dim)]">
+                <div class="px-2.5 py-1.5 text-[12px] text-[var(--ui-fg-dim)]">
                   {{ t('favorite.addToPlaylist') }}
                 </div>
                 <div
@@ -118,7 +118,7 @@
                 </div>
                 <div
                   v-if="!addablePlaylists.length"
-                  class="px-2.5 py-2 text-[11px] text-[var(--ui-fg-dim)]"
+                  class="px-2.5 py-2 text-[12px] text-[var(--ui-fg-dim)]"
                 >
                   {{ t('favorite.noPlaylists') }}
                 </div>
@@ -165,7 +165,11 @@
             :size="18"
             class="animate-spin"
           />
-          <Pause v-else-if="playerStore.isPlaying" color="currentColor" :size="18" />
+          <Pause
+            v-else-if="playerStore.isPlaying"
+            color="currentColor"
+            :size="18"
+          />
           <Play v-else color="currentColor" :size="18" />
         </div>
         <div
@@ -175,7 +179,11 @@
           <SkipForward color="currentColor" :size="18" />
         </div>
         <div class="cursor-pointer p-1 rounded-lg common-transparent mx-2">
-          <ListMusic color="currentColor" :size="18" @click.stop="openMusicList" />
+          <ListMusic
+            color="currentColor"
+            :size="18"
+            @click.stop="openMusicList"
+          />
         </div>
       </div>
       <div class="flex items-center justify-between w-60">
@@ -195,11 +203,15 @@
                 v-for="opt in qualityOptions"
                 :key="opt.value"
                 class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-[var(--ui-fg)] text-[12px] hover:bg-[var(--ui-chip)] transition"
-                :class="{ 'bg-[var(--ui-chip)]': playerStore.quality === opt.value }"
+                :class="{
+                  'bg-[var(--ui-chip)]': playerStore.quality === opt.value
+                }"
                 @click.stop="onSelectQuality(opt.value)"
               >
                 <span class="font-500">{{ t(opt.label) }}</span>
-                <span class="text-[10px] text-[var(--ui-fg-dim)]">{{ t(opt.desc) }}</span>
+                <span class="text-[12px] text-[var(--ui-fg-dim)]">{{
+                  t(opt.desc)
+                }}</span>
               </div>
             </div>
           </Transition>
@@ -243,7 +255,9 @@
                 @input="onVolumeInput"
               />
             </div>
-            <div class="text-[var(--ui-fg)] text-[10px] text-center tabular-nums">
+            <div
+              class="text-[var(--ui-fg)] text-[12px] text-center tabular-nums"
+            >
               {{ effectiveVolume }}
             </div>
           </div>
@@ -262,7 +276,7 @@
       <Transition name="quality-menu">
         <div
           v-if="hint"
-          class="absolute -top-10 left-1/2 -translate-x-1/2 max-w-[70vw] truncate px-3 py-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-panel)] backdrop-blur-xl text-[11px] text-[var(--ui-fg)] shadow-lg z-50"
+          class="absolute -top-10 left-1/2 -translate-x-1/2 max-w-[70vw] truncate px-3 py-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-panel)] backdrop-blur-xl text-[12px] text-[var(--ui-fg)] shadow-lg z-50"
         >
           {{ hint }}
         </div>
@@ -427,15 +441,10 @@ const toggleLike = async (): Promise<void> => {
     // 「我喜欢的音乐」歌曲数同步 ±1，再拉一次服务端数据校正
     const likedPlaylist = userStore.playlists.find(isLikedPlaylist)
     if (likedPlaylist) {
-      userStore.updatePlaylistTrackCount(
-        likedPlaylist.id,
-        nowLiked ? 1 : -1
-      )
+      userStore.updatePlaylistTrackCount(likedPlaylist.id, nowLiked ? 1 : -1)
       userStore.markPlaylistChanged(likedPlaylist.id)
     }
-    showHint(
-      nowLiked ? t('favorite.likeSuccess') : t('favorite.unlikeSuccess')
-    )
+    showHint(nowLiked ? t('favorite.likeSuccess') : t('favorite.unlikeSuccess'))
   } catch (error) {
     showHint(error instanceof Error ? error.message : t('favorite.failed'))
   } finally {

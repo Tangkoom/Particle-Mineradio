@@ -57,9 +57,7 @@ const actionLabel = computed(() => {
   return isUninstall.value ? '卸载' : '开始安装'
 })
 
-const doneText = computed(() =>
-  isUninstall.value ? '卸载完成' : '安装完成'
-)
+const doneText = computed(() => (isUninstall.value ? '卸载完成' : '安装完成'))
 
 const doneHint = computed(() =>
   isUninstall.value
@@ -156,10 +154,13 @@ onMounted(async () => {
   if (!('__TAURI_INTERNALS__' in window)) return
 
   try {
-    unlistenProgress = await listen<ProgressPayload>('setup-progress', (event) => {
-      percent.value = event.payload.percent
-      stage.value = event.payload.stage
-    })
+    unlistenProgress = await listen<ProgressPayload>(
+      'setup-progress',
+      (event) => {
+        percent.value = event.payload.percent
+        stage.value = event.payload.stage
+      }
+    )
 
     unlistenFile = await listen<string>('setup-file', (event) => {
       files.value.push(event.payload)
@@ -172,7 +173,9 @@ onMounted(async () => {
     })
 
     mode.value =
-      (await invoke<string>('setup_mode')) === 'uninstall' ? 'uninstall' : 'install'
+      (await invoke<string>('setup_mode')) === 'uninstall'
+        ? 'uninstall'
+        : 'install'
 
     dir.value = await invoke<string>(
       isUninstall.value ? 'install_dir' : 'suggested_dir'
@@ -205,7 +208,9 @@ onUnmounted(() => {
             draggable="false"
             class="h-4 w-4 rounded-[4px]"
           />
-          <span class="text-[11px] font-medium tracking-wide text-[var(--ui-fg-muted)]">
+          <span
+            class="text-[12px] font-medium tracking-wide text-[var(--ui-fg-muted)]"
+          >
             {{ appLabel }}
           </span>
         </div>
@@ -219,7 +224,9 @@ onUnmounted(() => {
         </button>
       </header>
 
-      <main class="flex min-h-0 flex-1 flex-col items-center justify-center px-7 py-4">
+      <main
+        class="flex min-h-0 flex-1 flex-col items-center justify-center px-7 py-4"
+      >
         <!-- 准备 / 错误 -->
         <template v-if="phase === 'ready' || phase === 'error'">
           <img
@@ -228,10 +235,14 @@ onUnmounted(() => {
             draggable="false"
             class="h-14 w-14 rounded-2xl shadow-[0_12px_36px_rgba(0,245,212,0.16)]"
           />
-          <h1 class="mt-3.5 text-[19px] font-semibold tracking-tight text-[var(--ui-fg)]">
+          <h1
+            class="mt-3.5 text-[19px] font-semibold tracking-tight text-[var(--ui-fg)]"
+          >
             {{ title }}
           </h1>
-          <p class="mt-1 max-w-[400px] text-center text-[11.5px] leading-5 text-[var(--ui-fg-dim)]">
+          <p
+            class="mt-1 max-w-[400px] text-center text-[12px] leading-5 text-[var(--ui-fg-dim)]"
+          >
             {{ subtitle }}
           </p>
 
@@ -243,13 +254,13 @@ onUnmounted(() => {
               v-model="dir"
               :readonly="isUninstall"
               spellcheck="false"
-              class="h-full min-w-0 flex-1 bg-transparent text-[11.5px] text-[var(--ui-fg-soft)] outline-none placeholder:text-[var(--ui-fg-dim)]"
+              class="h-full min-w-0 flex-1 bg-transparent text-[12px] text-[var(--ui-fg-soft)] outline-none placeholder:text-[var(--ui-fg-dim)]"
               placeholder="选择安装位置"
             />
             <button
               v-if="!isUninstall"
               type="button"
-              class="h-7 shrink-0 rounded-lg bg-white/[0.08] px-2.5 text-[11px] text-[var(--ui-fg-muted)] transition hover:bg-white/[0.13] hover:text-[var(--ui-fg-soft)]"
+              class="h-7 shrink-0 rounded-lg bg-white/[0.08] px-2.5 text-[12px] text-[var(--ui-fg-muted)] transition hover:bg-white/[0.13] hover:text-[var(--ui-fg-soft)]"
               @click="chooseDir"
             >
               浏览
@@ -258,7 +269,7 @@ onUnmounted(() => {
 
           <p
             v-if="error"
-            class="mt-2 max-w-[360px] truncate text-[11px] text-[#ff7b72]"
+            class="mt-2 max-w-[360px] truncate text-[12px] text-[#ff7b72]"
             :title="error"
           >
             {{ error }}
@@ -272,14 +283,18 @@ onUnmounted(() => {
               {{ isUninstall ? '正在卸载…' : '正在安装…' }}
             </h1>
 
-            <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ui-chip)]">
+            <div
+              class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ui-chip)]"
+            >
               <div
                 class="h-full rounded-full bg-gradient-to-r from-[#00f5d4] to-[#9dfff1] transition-[width] duration-200"
                 :style="{ width: `${percent}%` }"
               />
             </div>
 
-            <div class="mt-2 flex w-full items-center justify-between text-[10.5px] text-[var(--ui-fg-dim)]">
+            <div
+              class="mt-2 flex w-full items-center justify-between text-[12px] text-[var(--ui-fg-dim)]"
+            >
               <span class="flex min-w-0 items-center gap-1.5">
                 <LoaderCircle :size="12" class="shrink-0 animate-spin" />
                 <span class="truncate">{{ stage || '处理中…' }}</span>
@@ -290,7 +305,7 @@ onUnmounted(() => {
             <div
               v-if="isUninstall"
               ref="listRef"
-              class="mt-3 h-[86px] w-full overflow-y-auto rounded-lg border border-[var(--ui-line)] bg-black/25 px-2.5 py-2 font-mono text-[9.5px] leading-4 text-[var(--ui-fg-dim)]"
+              class="mt-3 h-[86px] w-full overflow-y-auto rounded-lg border border-[var(--ui-line)] bg-black/25 px-2.5 py-2 font-mono text-[12px] leading-4 text-[var(--ui-fg-dim)]"
             >
               <div v-for="file in files" :key="file" class="truncate">
                 {{ file }}
@@ -300,7 +315,7 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <p v-else class="mt-3 text-[10.5px] text-[var(--ui-fg-dim)]">
+            <p v-else class="mt-3 text-[12px] text-[var(--ui-fg-dim)]">
               正在复制文件，请勿关闭窗口
             </p>
           </div>
@@ -316,14 +331,16 @@ onUnmounted(() => {
           <h1 class="mt-3 text-[17px] font-semibold text-[var(--ui-fg)]">
             {{ doneText }}
           </h1>
-          <p class="mt-1 max-w-[340px] truncate text-center text-[11px] text-[var(--ui-fg-dim)]">
+          <p
+            class="mt-1 max-w-[340px] truncate text-center text-[12px] text-[var(--ui-fg-dim)]"
+          >
             {{ doneHint }}
           </p>
 
           <button
             v-if="!isUninstall"
             type="button"
-            class="mt-4 flex items-center gap-2 text-[11.5px] text-[var(--ui-fg-muted)] transition hover:text-[var(--ui-fg-soft)]"
+            class="mt-4 flex items-center gap-2 text-[12px] text-[var(--ui-fg-muted)] transition hover:text-[var(--ui-fg-soft)]"
             @click="toggleLaunch"
           >
             <span
@@ -341,7 +358,9 @@ onUnmounted(() => {
         </template>
       </main>
 
-      <footer class="flex h-16 shrink-0 items-center justify-center border-t border-[var(--ui-line)] px-7">
+      <footer
+        class="flex h-16 shrink-0 items-center justify-center border-t border-[var(--ui-line)] px-7"
+      >
         <button
           type="button"
           class="flex h-10 items-center justify-center overflow-hidden rounded-full text-[12px] font-medium transition-[width,background-color,color,transform] duration-300 disabled:cursor-default disabled:opacity-80"

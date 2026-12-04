@@ -12,10 +12,28 @@ interface ProviderAccount {
   playlists: NeteasePlaylist[]
 }
 
+/**
+ * 登录面板里的「连线」：拖到右侧接入口的那条线连到了哪个来源。
+ * 和登录资料一起落盘，刷新 / 重开窗口后还能恢复成原来的连接。
+ */
+export interface LoginConnection {
+  provider: MusicProvider | null
+}
+
 const emptyAccount = (): ProviderAccount => ({
   profile: null,
   playlists: []
 })
+
+const emptyConnection = (): LoginConnection => ({ provider: null })
+
+/** persist 插件在运行时挂上的立即落盘方法，类型声明里没有 */
+type PersistCapable = { $persist?: () => void }
+
+/** 立刻把当前登录态写进 localStorage，避免刚登录就刷新时丢掉刚拿到的资料 */
+const flushPersistence = (store: unknown): void => {
+  ;(store as PersistCapable).$persist?.()
+}
 
 /** 自定义背景的类型：用户在选择文件时明确指定 */
 export type CustomBgKind = 'image' | 'video'
@@ -31,6 +49,8 @@ export const useUserStore = defineStore('user', {
       netease: emptyAccount(),
       qq: emptyAccount()
     } as Record<MusicProvider, ProviderAccount>,
+    /** 当前连线（登录面板里的连接线），和登录资料一起持久化 */
+    connection: emptyConnection(),
     settings: {
       theme: 1 as number,
       exitAction: 0 as number,
@@ -64,18 +84,27 @@ export const useUserStore = defineStore('user', {
   actions: {
     setActiveProvider(provider: MusicProvider): void {
       this.activeProvider = provider
+      flushPersistence(this)
+    },
+    /** 记录连线目标（null 表示断开连线） */
+    setConnection(provider: MusicProvider | null): void {
+      if (!this.connection) this.connection = emptyConnection()
+      this.connection.provider = provider ?? null
+      flushPersistence(this)
     },
     setProfile(profile: NeteaseProfile): void {
       const account = this.accounts[profile.provider]
       if (!account) return
       account.profile = profile
       this.activeProvider = profile.provider
+      flushPersistence(this)
     },
     setPlaylists(playlists: NeteasePlaylist[], provider?: MusicProvider): void {
       const target = provider ?? this.activeProvider
       const account = this.accounts[target]
       if (!account) return
       account.playlists = playlists
+      flushPersistence(this)
     },
     /**
      * 歌单内歌曲发生变化（收藏 / 取消收藏）：
@@ -102,6 +131,11 @@ export const useUserStore = defineStore('user', {
       if (!account) return
       account.profile = null
       account.playlists = []
+      // 退出的是当前连线的那一方，连线也一起断掉，别留一条指向空账号的线
+      if (this.connection.provider === target) {
+        this.connection.provider = null
+      }
+      flushPersistence(this)
     },
     logout(): void {
       this.clearProfile()
@@ -127,21 +161,51 @@ export const useUserStore = defineStore('user', {
     }
   },
   persist: {
-    pick: ['activeProvider', 'accounts', 'settings'],
+    pick: ['activeProvider', 'accounts', 'settings', 'connection'],
     storage: localStorage,
     /**
-     * 旧版本存档里没有后来新增的字段（appearance / customBgPath…），
-     * 而 pinia-plugin-persistedstate 会用存档整体覆盖 settings，
-     * 这里在恢复后补一次默认值，避免出现 undefined 让界面花色。
+     * 旧版本存档里没有后来新增的字段（appearance / customBgPath / connection…），
+     * 而 pinia-plugin-persistedstate 会用存档整体覆盖 state，
+     * 这里在恢复后补一次默认值，避免出现 undefined 让界面花色、连线丢失。
      */
     afterHydrate: (ctx: PiniaPluginContext): void => {
-      const settings = (ctx.store as unknown as { settings: Record<string, unknown> }).settings
+      const store = ctx.store as unknown as {
+        activeProvider?: MusicProvider
+        accounts?: Partial<Record<MusicProvider, ProviderAccount>>
+        connection?: LoginConnection
+        settings?: Record<string, unknown>
+      }
+
+      // 登录资料：缺哪一方补哪一方，别让旧存档把 accounts 整个覆盖成 undefined
+      if (!store.accounts) store.accounts = {}
+      if (!store.accounts.netease) store.accounts.netease = emptyAccount()
+      if (!store.accounts.qq) store.accounts.qq = emptyAccount()
+
+      if (store.activeProvider !== 'netease' && store.activeProvider !== 'qq') {
+        store.activeProvider = 'netease'
+      }
+
+      const settings = (store.settings ??= {})
       if (!settings.appearance) settings.appearance = 'dark'
       if (!settings.customBgKind) settings.customBgKind = 'image'
       if (!settings.customBgTone) settings.customBgTone = 'auto'
       if (typeof settings.customBgPath !== 'string') settings.customBgPath = ''
       if (typeof settings.theme !== 'number') settings.theme = 1
       if (typeof settings.lang !== 'string') settings.lang = 'zh'
+
+      // 连线：旧存档没有就按「当前来源已登录」补一条；账号已清空的连线直接丢掉
+      const linked = store.connection?.provider
+      if (linked !== 'netease' && linked !== 'qq') {
+        const active = store.activeProvider as MusicProvider
+        store.connection = {
+          provider: store.accounts[active]?.profile ? active : null
+        }
+      } else if (!store.accounts[linked]?.profile) {
+        store.connection = emptyConnection()
+      }
+
+      // 上面补的默认值要立刻写回，否则插件是在 hydrate 之后才订阅变更，这次修复不会落盘
+      flushPersistence(ctx.store)
     }
   }
 })

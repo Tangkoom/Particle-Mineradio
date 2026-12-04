@@ -46,10 +46,7 @@
             loading="lazy"
           />
           <div v-else class="w-full h-full flex items-center justify-center">
-            <ChartNoAxesColumn
-              color="rgba(255,255,255,0.6)"
-              :size="22"
-            />
+            <ChartNoAxesColumn color="rgba(255,255,255,0.6)" :size="22" />
           </div>
           <div
             class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
@@ -68,10 +65,9 @@
         <div class="truncate text-[12px] text-[var(--ui-fg-soft)]">
           {{ item.name }}
         </div>
-        <div class="truncate text-[10.5px] text-[var(--ui-fg-dim)]">
+        <div class="truncate text-[12px] text-[var(--ui-fg-dim)]">
           {{
-            item.updateFrequency ||
-            t('unit.tracks', { value: item.trackCount })
+            item.updateFrequency || t('unit.tracks', { value: item.trackCount })
           }}
         </div>
       </div>

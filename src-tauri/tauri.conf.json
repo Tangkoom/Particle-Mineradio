@@ -37,7 +37,6 @@
   "bundle": {
     "active": false,
     "targets": "all",
-    "resources": ["resources/Black-Dress-Princess-4K.mp4"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

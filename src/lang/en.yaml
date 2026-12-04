@@ -77,9 +77,16 @@ home:
 
 # ── 歌词 ──
 lyrics:
+  nowPlaying: 'Now Playing'
   empty: 'Instrumental'
   hint: 'Scroll or drag to browse · Click a line to seek · ESC to exit'
   mode3d: '3D lyrics'
+  playOrder: 'Play mode'
+  prev: 'Previous'
+  next: 'Next'
+  play: 'Play'
+  pause: 'Pause'
+  seek: 'Click to seek'
 
 # ── 收藏 ──
 favorite:

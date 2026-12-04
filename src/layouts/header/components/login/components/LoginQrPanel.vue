@@ -7,7 +7,12 @@
         class="login-qr-image"
         :alt="t('login.qrTitle')"
       />
-      <button v-else class="login-qr-cover" type="button" @click="emit('refresh')">
+      <button
+        v-else
+        class="login-qr-cover"
+        type="button"
+        @click="emit('refresh')"
+      >
         {{ coverText }}
       </button>
     </div>
@@ -19,7 +24,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-export type QrPhase = 'idle' | 'loading' | 'waiting' | 'scanned' | 'expired' | 'error'
+export type QrPhase =
+  'idle' | 'loading' | 'waiting' | 'scanned' | 'expired' | 'error'
 
 const props = defineProps<{
   phase: QrPhase
@@ -74,7 +80,7 @@ const coverText = computed(() => {
   border-radius: 9px;
   border: 0;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #3a3d42;
   background: rgba(245, 245, 247, 0.94);
@@ -87,7 +93,7 @@ const coverText = computed(() => {
 }
 
 .login-qr-hint {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ui-fg-muted);
   text-align: center;

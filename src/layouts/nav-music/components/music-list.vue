@@ -57,7 +57,7 @@
             <div class="flex items-center gap-1.5">
               <span
                 v-if="songBadge(entry)"
-                class="shrink-0 rounded-[4px] px-1 py-[1px] text-[10px] leading-none"
+                class="shrink-0 rounded-[4px] px-1 py-[1px] text-[12px] leading-none"
                 :class="badgeClass(entry)"
               >
                 {{ t(songBadgeLabelKey(songBadge(entry))) }}
@@ -66,13 +66,11 @@
                 {{ entry.name }}
               </span>
             </div>
-            <div class="text-[10.5px] text-[var(--ui-fg-dim)] truncate">
+            <div class="text-[12px] text-[var(--ui-fg-dim)] truncate">
               {{ entry.artist }}
             </div>
           </div>
-          <div
-            class="text-[10px] text-[var(--ui-fg-dim)] tabular-nums pr-1"
-          >
+          <div class="text-[12px] text-[var(--ui-fg-dim)] tabular-nums pr-1">
             {{ formatPlayTime(entry.duration / 1000) }}
           </div>
         </div>
@@ -85,10 +83,7 @@
 import { LoaderCircle } from '@lucide/vue'
 import { usePlayerStore, formatPlayTime } from '@src/stores/player'
 import { useUserStore } from '@src/stores/user'
-import type {
-  NeteasePlaylist,
-  NeteaseSong
-} from '@src/utils/netease'
+import type { NeteasePlaylist, NeteaseSong } from '@src/utils/netease'
 import { getActivePlaylistSongs } from '@src/utils/provider'
 import { songBadge, songBadgeLabelKey } from '@src/utils/song-badge'
 import { useI18n } from 'vue-i18n'
